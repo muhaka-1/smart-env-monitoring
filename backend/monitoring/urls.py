@@ -9,6 +9,7 @@ urlpatterns = [
     path("reports/errors.pdf", error_report_pdf, name="error-report-pdf"),
     path("messages/", MessageListAPI.as_view(), name="messages-api"),
     path("ai/summary/", ai_views.AISummaryView.as_view(), name="ai-summary"),
+    path("ai/chat/", ai_views.AIChatView.as_view(), name="ai-chat"),
     path("ai/assessments/", ai_views.AIAssessmentListView.as_view(), name="ai-assessments"),
     path("health/", views.HealthView.as_view(), name="health"),
     path("sensors/", views.SensorListView.as_view(), name="sensors"),
