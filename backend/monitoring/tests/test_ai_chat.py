@@ -1,5 +1,7 @@
 from datetime import datetime, timedelta, timezone
+from html import unescape
 import json
+import re
 from unittest.mock import patch
 
 import requests
@@ -7,6 +9,7 @@ from django.contrib.auth import get_user_model
 from django.core import mail
 from django.test import override_settings
 from django.urls import reverse
+from django.utils.translation import activate, get_language
 from rest_framework.test import APIClient, APITestCase
 
 from monitoring.ai import chat
@@ -94,6 +97,18 @@ class ChatAPITests(APITestCase):
                 self.assertEqual(response.status_code, 200)
                 self.assertEqual(response.data["status"], "ok")
                 self.assertIn(expected, response.data["text"])
+
+    def test_dashboard_example_questions_match_all_four_supported_intents(self):
+        self.addCleanup(activate, get_language())
+        for language in ("sv", "en", "de"):
+            dashboard = self.client.get(reverse("dashboard"), HTTP_ACCEPT_LANGUAGE=language)
+            questions = re.findall(r'data-example="([^"]+)"', dashboard.content.decode())
+            self.assertEqual(len(questions), 4)
+            for encoded, kind in zip(questions, ("latest", "history", "exceedance", "sensor_fault")):
+                with self.subTest(language=language, kind=kind):
+                    response = self.ask(unescape(encoded))
+                    self.assertEqual(response["status"], "ok")
+                    self.assertEqual(response["facts"][0]["kind"], kind)
 
     def test_history_boundaries_sources_and_first_to_last_direction(self):
         result = self.ask(HISTORY)
