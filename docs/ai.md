@@ -80,6 +80,12 @@ Bedömningen sparas i `ReadingAssessment` och är **skild från gränsvärdet** 
 
 Vid en avvikelse tillägger mejlet (om `AI_ENABLED=1`) en kort förklaring på mottagarens språk. Förklaringen skapas en gång per varning och språk, med den korta tidsgränsen `AI_MAIL_TIMEOUT`. Misslyckas den skickas mejlet utan förklaring.
 
+## Mätchatten på dashboarden
+
+Aktivera Ollama enligt avsnittet ovan, logga in och öppna **Fråga om mätvärden**. Prova senaste värde, historik, gränsöverskridanden eller misstänkt sensorfel för en mätpunkt i taget. Historikurvalet omfattar högst 30 dagar och 200 mätningar.
+
+Svaret visar period och källmätningar. Med AI avstängd, vid timeout eller om modellsvar inte kan verifieras visas **Automatiskt svar** när mätunderlag finns. Simulatorn återspelar datasetvärden och chatten ger ingen myndighetsbedömning av badsäkerhet. Se [lokal demo och uppmätta resultat med Ollama](chatbot.md#lokal-genomgång-med-riktig-ollama).
+
 ## Tester
 
 Alla AI-tester mockar Ollama; CI behöver varken Ollama eller modell:
