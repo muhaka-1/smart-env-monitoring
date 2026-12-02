@@ -1,6 +1,6 @@
 # AI-chatt för mätdata
 
-Chatten ger inloggade användare svar om simulerade badvattenmätningar. Mätunderlaget och API:t hör till #119 och #120. Du kan skriva en fråga i testformuläret redan nu. Chattrutan på dashboarden byggs i #121 och helhetsprovningen följs upp i #122.
+Chatten ger inloggade användare svar om simulerade badvattenmätningar. Öppna **Fråga om mätvärden** på dashboarden och skriv en fråga eller välj ett exempel. Svaret visar vald period, källmätningar och om en modell bidrog till svaret. Testformuläret för API:t finns också kvar.
 
 ## Starta lokalt
 

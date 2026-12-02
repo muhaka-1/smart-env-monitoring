@@ -961,3 +961,81 @@ msgstr "Änderung von der ersten zur letzten Messung: %(value)s %(unit)s."
 #, python-format
 msgid "Vid %(timestamp)s låg värdet %(value)s %(unit)s över den sparade gränsen."
 msgstr "Zum Zeitpunkt %(timestamp)s lag der Messwert %(value)s %(unit)s über dem gespeicherten Grenzwert."
+
+msgid "Hämtar svar…"
+msgstr "Antwort wird geladen…"
+
+msgid "Svaret är klart."
+msgstr "Die Antwort ist bereit."
+
+msgid "Frågan behöver förtydligas."
+msgstr "Bitte präzisieren Sie Ihre Frage."
+
+msgid "Det finns inte tillräckligt med mätdata för frågan."
+msgstr "Es liegen nicht genügend Messdaten für die Antwort vor."
+
+msgid "Svaret innehåller inaktuella mätningar."
+msgstr "Die Antwort enthält veraltete Messwerte."
+
+msgid "Kunde inte hämta ett svar. Försök igen."
+msgstr "Die Antwort konnte nicht geladen werden. Versuchen Sie es erneut."
+
+msgid "Ladda om sidan och kontrollera att du är inloggad."
+msgstr "Laden Sie die Seite neu und prüfen Sie, ob Sie angemeldet sind."
+
+msgid "Skriv en fråga först."
+msgstr "Geben Sie zuerst eine Frage ein."
+
+msgid "Automatiskt svar"
+msgstr "Automatische Antwort"
+
+msgid "Fram till"
+msgstr "Bis"
+
+msgid "Fråga om mätvärden"
+msgstr "Fragen zu Messwerten"
+
+msgid "Chatten läser och förklarar simulerade mätdata utan att ändra dem. Svaren är inte badråd."
+msgstr "Der Chat liest und erklärt simulierte Messdaten, ohne sie zu ändern. Seine Antworten sind keine Badeempfehlung."
+
+msgid "Aktivera JavaScript för att använda chatten."
+msgstr "Aktivieren Sie JavaScript, um den Chat zu verwenden."
+
+msgid "Exempelfrågor"
+msgstr "Beispielfragen"
+
+msgid "Vad är senaste temperaturen vid Ohio Street Beach?"
+msgstr "Wie hoch ist die neueste Temperatur am Ohio Street Beach?"
+
+msgid "Senaste mätvärde"
+msgstr "Neuester Messwert"
+
+msgid "Hur har turbiditeten vid Ohio Street Beach förändrats de senaste sju dagarna?"
+msgstr "Wie hat sich die Trübung am Ohio Street Beach in den letzten sieben Tagen verändert?"
+
+msgid "Vilka mätningar av turbiditet vid Ohio Street Beach låg över gränsvärdet det senaste dygnet?"
+msgstr "Welche Trübungsmessungen am Ohio Street Beach lagen am letzten Tag über dem Grenzwert?"
+
+msgid "Varför flaggades den senaste turbiditetsmätningen vid Ohio Street Beach?"
+msgstr "Warum wurde der letzte Trübungswert am Ohio Street Beach markiert?"
+
+msgid "Misstänkta sensorfel"
+msgstr "Vermutete Sensorfehler"
+
+msgid "Din fråga"
+msgstr "Ihre Frage"
+
+msgid "Skicka fråga"
+msgstr "Frage senden"
+
+msgid "Svar"
+msgstr "Antwort"
+
+msgid "Period (UTC)"
+msgstr "Zeitraum (UTC)"
+
+msgid "Officiell information om badvatten"
+msgstr "Offizielle Informationen zum Badegewässer"
+
+msgid "Källmätningar (UTC)"
+msgstr "Zugrunde liegende Messwerte (UTC)"

@@ -1,0 +1,50 @@
+{% load i18n %}
+<details id="measurement-chat" class="panel measurement-chat my-4"
+  data-loading="{% translate 'Hämtar svar…' %}"
+  data-complete="{% translate 'Svaret är klart.' %}"
+  data-clarify="{% translate 'Frågan behöver förtydligas.' %}"
+  data-unavailable="{% translate 'Det finns inte tillräckligt med mätdata för frågan.' %}"
+  data-stale="{% translate 'Svaret innehåller inaktuella mätningar.' %}"
+  data-error="{% translate 'Kunde inte hämta ett svar. Försök igen.' %}"
+  data-access-error="{% translate 'Ladda om sidan och kontrollera att du är inloggad.' %}"
+  data-empty="{% translate 'Skriv en fråga först.' %}"
+  data-ai="{% translate 'AI-genererad' %}"
+  data-automatic="{% translate 'Automatiskt svar' %}"
+  data-until="{% translate 'Fram till' %}">
+  <summary><h2>{% translate "Fråga om mätvärden" %}</h2></summary>
+  <p id="measurement-chat-note" class="mt-3 text-muted">
+    {% translate "Chatten läser och förklarar simulerade mätdata utan att ändra dem. Svaren är inte badråd." %}
+  </p>
+  <noscript><p>{% translate "Aktivera JavaScript för att använda chatten." %}</p></noscript>
+  <form action="{% url 'ai-chat' %}" method="post" hidden>
+    {% csrf_token %}
+    <fieldset class="mb-3">
+      <legend class="form-label">{% translate "Exempelfrågor" %}</legend>
+      <div class="measurement-chat-examples">
+        <button type="button" class="btn btn-outline-secondary" data-example="{% translate 'Vad är senaste temperaturen vid Ohio Street Beach?' %}">{% translate "Senaste mätvärde" %}</button>
+        <button type="button" class="btn btn-outline-secondary" data-example="{% translate 'Hur har turbiditeten vid Ohio Street Beach förändrats de senaste sju dagarna?' %}">{% translate "Historik" %}</button>
+        <button type="button" class="btn btn-outline-secondary" data-example="{% translate 'Vilka mätningar av turbiditet vid Ohio Street Beach låg över gränsvärdet det senaste dygnet?' %}">{% translate "Avvikelser" %}</button>
+        <button type="button" class="btn btn-outline-secondary" data-example="{% translate 'Varför flaggades den senaste turbiditetsmätningen vid Ohio Street Beach?' %}">{% translate "Misstänkta sensorfel" %}</button>
+      </div>
+    </fieldset>
+    <label class="form-label" for="measurement-chat-question">{% translate "Din fråga" %}</label>
+    <textarea id="measurement-chat-question" name="question" class="form-control mb-3"
+      rows="3" maxlength="{{ chat_max_length }}" aria-describedby="measurement-chat-note" required></textarea>
+    <button class="btn btn-primary" type="submit">{% translate "Skicka fråga" %}</button>
+  </form>
+  <p class="measurement-chat-status small mb-0" role="status" aria-atomic="true"></p>
+  <article class="measurement-chat-result mt-3" aria-labelledby="measurement-chat-answer" hidden>
+    <div class="measurement-chat-result-heading">
+      <h3 id="measurement-chat-answer" class="h5 mb-0">{% translate "Svar" %}</h3>
+      <span class="badge bg-secondary" data-result="badge"></span>
+    </div>
+    <p class="small text-muted mb-2" data-result="question"></p>
+    <p class="small mb-2" data-result="period-line" hidden><strong>{% translate "Period (UTC)" %}</strong> · <span data-result="period"></span></p>
+    <div data-result="text"></div>
+    <p class="mb-0" data-result="information" hidden><a href="{{ chat_information_url }}">{% translate "Officiell information om badvatten" %}</a></p>
+    <details class="measurement-chat-sources" hidden>
+      <summary>{% translate "Källmätningar (UTC)" %} · <span data-result="count"></span></summary>
+      <ul class="mb-0" data-result="sources"></ul>
+    </details>
+  </article>
+</details>
