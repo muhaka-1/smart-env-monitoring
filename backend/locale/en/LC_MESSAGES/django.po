@@ -945,3 +945,19 @@ msgstr "Invitations could not be sent to: %(users)s. The accounts remain inactiv
 #, python-format
 msgid "%(count)s rader hoppades över (ogiltiga eller dubbletter)."
 msgstr "%(count)s rows skipped (invalid or duplicate)."
+
+#, python-format
+msgid "Mätningens ålder: %(seconds)s sekunder."
+msgstr "Reading age: %(seconds)s seconds."
+
+#, python-format
+msgid "Tid mellan första och sista mätningen: %(seconds)s sekunder."
+msgstr "Time between the first and last readings: %(seconds)s seconds."
+
+#, python-format
+msgid "Skillnad från första till sista mätningen: %(value)s %(unit)s."
+msgstr "Change from first to last reading: %(value)s %(unit)s."
+
+#, python-format
+msgid "Vid %(timestamp)s låg värdet %(value)s %(unit)s över den sparade gränsen."
+msgstr "At %(timestamp)s, the reading was %(value)s %(unit)s above the recorded limit."

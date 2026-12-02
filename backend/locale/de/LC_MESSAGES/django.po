@@ -945,3 +945,19 @@ msgstr "Einladungen konnten nicht gesendet werden an: %(users)s. Die Konten blei
 #, python-format
 msgid "%(count)s rader hoppades över (ogiltiga eller dubbletter)."
 msgstr "%(count)s Zeilen übersprungen (ungültig oder doppelt)."
+
+#, python-format
+msgid "Mätningens ålder: %(seconds)s sekunder."
+msgstr "Alter des Messwerts: %(seconds)s Sekunden."
+
+#, python-format
+msgid "Tid mellan första och sista mätningen: %(seconds)s sekunder."
+msgstr "Zeit zwischen erster und letzter Messung: %(seconds)s Sekunden."
+
+#, python-format
+msgid "Skillnad från första till sista mätningen: %(value)s %(unit)s."
+msgstr "Änderung von der ersten zur letzten Messung: %(value)s %(unit)s."
+
+#, python-format
+msgid "Vid %(timestamp)s låg värdet %(value)s %(unit)s över den sparade gränsen."
+msgstr "Zum Zeitpunkt %(timestamp)s lag der Messwert %(value)s %(unit)s über dem gespeicherten Grenzwert."
