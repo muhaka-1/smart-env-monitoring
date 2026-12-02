@@ -2,6 +2,7 @@ from django.contrib.auth import get_user_model
 from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.translation import activate, get_language
 
 from monitoring.models import Alert, Notification, Reading
 
@@ -37,6 +38,27 @@ class InterfaceTests(TestCase):
         response = self.client.get(reverse("dashboard"))
         self.assertNotContains(response, "own-sensor")
         self.assertNotContains(response, "private-sensor")
+
+    def test_dashboard_chat_is_available_only_to_signed_in_users(self):
+        self.addCleanup(activate, get_language())
+        url = reverse("dashboard")
+        guest = self.client.get(url)
+        self.assertNotContains(guest, 'id="measurement-chat"')
+        self.assertNotContains(guest, "measurement_chat.js")
+
+        self.client.force_login(self.reader)
+        for language, heading in (
+            ("sv", "Fråga om mätvärden"),
+            ("en", "Ask about measurements"),
+            ("de", "Fragen zu Messwerten"),
+        ):
+            with self.subTest(language=language):
+                response = self.client.get(url, HTTP_ACCEPT_LANGUAGE=language)
+                self.assertContains(response, 'id="measurement-chat"')
+                self.assertContains(response, heading)
+                self.assertContains(response, f'action="{reverse("ai-chat")}" method="post"')
+                self.assertContains(response, "measurement_chat.js")
+                self.assertContains(response, "data-example=", count=4)
 
     def test_shared_navigation_has_active_page_and_post_logout(self):
         self.client.force_login(self.reader)

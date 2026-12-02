@@ -98,6 +98,17 @@
 .app-body .alert-info { color: #244b5c; background: #eaf3f6; border-color: #d2e5ec; }
 .app-body .range-preset { min-height: 40px; }
 .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; min-width: 0; }
+.measurement-chat { overflow-wrap: anywhere; }
+.measurement-chat > summary, .measurement-chat-sources > summary { cursor: pointer; min-block-size: 44px; align-content: center; }
+.measurement-chat > summary h2 { display: inline; }
+.measurement-chat-examples, .measurement-chat-result-heading { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.measurement-chat textarea { inline-size: 100%; resize: vertical; }
+.measurement-chat [aria-disabled="true"] { opacity: .65; cursor: wait; }
+.measurement-chat-status:not(:empty) { margin-block-start: .75rem; }
+.measurement-chat-result { padding: clamp(.85rem, 3vw, 1.15rem); background: var(--background); border: 1px solid var(--line); border-radius: 10px; }
+.measurement-chat-result-heading { margin-block-end: .5rem; }
+.measurement-chat-result [data-result="text"] { white-space: pre-wrap; margin-block-end: .75rem; }
+.measurement-chat-sources ul { padding-inline-start: 1.25rem; }
 .message-preview { padding: 18px 0; border-top: 1px solid var(--line); }
 .message-preview:first-of-type { border-top: 0; }
 .message-preview h3 { font-size: 1rem; margin-bottom: 6px; }

@@ -1,5 +1,7 @@
 from datetime import datetime, timedelta, timezone
+from html import unescape
 import json
+import re
 from unittest.mock import patch
 
 import requests
@@ -7,9 +9,11 @@ from django.contrib.auth import get_user_model
 from django.core import mail
 from django.test import override_settings
 from django.urls import reverse
+from django.utils.translation import activate, get_language
 from rest_framework.test import APIClient, APITestCase
 
 from monitoring.ai import chat
+from monitoring.ai.chat_data import MAX_CHAT_READINGS
 from monitoring.ai.chat_questions import MAX_QUESTION_LENGTH
 from monitoring.models import Alert, Notification, Reading, ReadingAssessment
 
@@ -95,6 +99,18 @@ class ChatAPITests(APITestCase):
                 self.assertEqual(response.data["status"], "ok")
                 self.assertIn(expected, response.data["text"])
 
+    def test_dashboard_example_questions_match_all_four_supported_intents(self):
+        self.addCleanup(activate, get_language())
+        for language in ("sv", "en", "de"):
+            dashboard = self.client.get(reverse("dashboard"), HTTP_ACCEPT_LANGUAGE=language)
+            questions = re.findall(r'data-example="([^"]+)"', dashboard.content.decode())
+            self.assertEqual(len(questions), 4)
+            for encoded, kind in zip(questions, ("latest", "history", "exceedance", "sensor_fault")):
+                with self.subTest(language=language, kind=kind):
+                    response = self.ask(unescape(encoded))
+                    self.assertEqual(response["status"], "ok")
+                    self.assertEqual(response["facts"][0]["kind"], kind)
+
     def test_history_boundaries_sources_and_first_to_last_direction(self):
         result = self.ask(HISTORY)
         self.assertEqual(result["scope"]["start"], self.old.timestamp.isoformat())
@@ -146,6 +162,20 @@ class ChatAPITests(APITestCase):
         self.assertEqual(result["coverage"]["count"], 2)
         self.assertTrue(result["coverage"]["truncated"])
         self.assertIn("de senaste 2", result["text"])
+
+    def test_chat_history_returns_only_the_latest_200_matching_readings(self):
+        readings = Reading.objects.bulk_create(
+            Reading(sensor_id="verification-temperature", metric="temperature", value=20,
+                    unit="°C", timestamp=NOW - timedelta(seconds=age))
+            for age in range(MAX_CHAT_READINGS, -1, -1)
+        )
+        result = self.ask("Visa historik för temperaturen senaste timmen.",
+                          sensor_id="verification-temperature")
+        self.assertEqual(MAX_CHAT_READINGS, 200)
+        self.assertEqual(result["coverage"]["count"], 200)
+        self.assertTrue(result["coverage"]["truncated"])
+        self.assertEqual([source["reading_id"] for source in result["sources"]],
+                         [reading.pk for reading in readings[1:]])
 
     def test_threshold_status_and_assessments_are_independent(self):
         result = self.ask(DEVIATIONS)
@@ -302,6 +332,28 @@ class ChatAPITests(APITestCase):
                     self.assertEqual(result["fallback_reason"], "invalid_model_answer")
                     self.assertEqual(result["facts"][0]["direction"], "up")
                     self.assertNotIn("<script>", result["text"])
+
+    @override_settings(AI_ENABLED="1")
+    def test_model_cannot_cite_another_sensors_real_threshold_claim(self):
+        other = self.reading("rainbow-beach-turbidity", "turbidity", NOW,
+                             self.flagged.value, status="ANOMALY")
+        Alert.objects.create(reading=other, sensor_id=other.sensor_id, metric=other.metric,
+                             timestamp=other.timestamp, value=other.value, unit=other.unit,
+                             threshold=35, status="ANOMALY")
+        with patch("monitoring.ai.chat.client.chat_json", return_value={
+            "claims": [f"above_limit_{other.pk}"],
+        }):
+            rejected = self.ask(DEVIATIONS)
+        self.assertEqual(rejected["fallback_reason"], "invalid_model_answer")
+        self.assertEqual([source["reading_id"] for source in rejected["sources"]],
+                         [self.deviation.pk, self.flagged.pk])
+        self.assertNotIn("6,7 NTU", rejected["text"])
+        with patch("monitoring.ai.chat.client.chat_json", return_value={
+            "claims": [f"above_limit_{self.flagged.pk}"],
+        }):
+            accepted = self.ask(DEVIATIONS)
+        self.assertEqual(accepted["source"], "ai")
+        self.assertIn("9,7 NTU", accepted["text"])
 
     @override_settings(AI_ENABLED="1", AI_TIMEOUT="4")
     def test_concurrency_timeout_and_recovery(self):
