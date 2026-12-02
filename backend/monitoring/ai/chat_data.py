@@ -88,7 +88,7 @@ def _finding_facts(kind, sources, reading_ids):
 
 def get_chat_data(query: ChatQuery, now: datetime):
     """Return facts, their exact source readings and the coverage of the query."""
-    historical = query.start is not None
+    historical = query.start is not None and query.kind != "latest"
     limit = MAX_CHAT_READINGS if historical else 1
     end = query.end if query.end is not None else now
     rows = query_history(query.sensor_id, query.start, end, limit + int(historical), descending=True,

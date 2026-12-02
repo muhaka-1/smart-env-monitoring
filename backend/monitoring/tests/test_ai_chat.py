@@ -1,4 +1,5 @@
 from datetime import datetime, timedelta, timezone
+import json
 from unittest.mock import patch
 
 import requests
@@ -104,6 +105,29 @@ class ChatAPITests(APITestCase):
         self.assertEqual(fact["reading_ids"], [self.old.pk, self.deviation.pk, self.flagged.pk])
         self.assertEqual((fact["first_id"], fact["last_id"], fact["direction"]), (self.old.pk, self.flagged.pk, "up"))
         self.assertEqual(fact["elapsed_seconds"], 7 * 86400)
+
+    def test_swedish_hour_forms_apply_the_requested_history_window(self):
+        for wording, hours in (("timmen", 1), ("två timmar", 2), ("två timmarna", 2)):
+            with self.subTest(wording=wording):
+                result = self.ask(HISTORY.replace("sju dagarna", wording))
+                self.assertEqual(result["status"], "ok")
+                self.assertEqual(result["scope"]["start"], (NOW - timedelta(hours=hours)).isoformat())
+                self.assertEqual(result["facts"][0]["reading_ids"], [self.deviation.pk, self.flagged.pk])
+
+    def test_latest_with_relative_or_explicit_period_returns_only_the_latest_reading(self):
+        self.reading(OHIO_TEMP, "temperature", NOW - timedelta(hours=2), 21.1)
+        start = (NOW - timedelta(days=1)).isoformat()
+        for question, scope in (
+            (LATEST.rstrip("?") + " under det senaste dygnet?", {}),
+            (LATEST, {"start": start, "end": NOW.isoformat()}),
+        ):
+            with self.subTest(question=question):
+                result = self.ask(question, **scope)
+                self.assertEqual(result["status"], "ok")
+                self.assertEqual(result["scope"]["start"], start)
+                self.assertEqual(result["facts"][0]["kind"], "latest")
+                self.assertEqual([source["reading_id"] for source in result["sources"]], [self.temp.pk])
+                self.assertFalse(result["coverage"]["truncated"])
 
     def test_iso_offsets_converted_to_utc_and_unit_mismatch_explained(self):
         self.reading(OHIO_TURBIDITY, "turbidity", NOW - timedelta(seconds=1), 14, unit="FNU")
@@ -211,47 +235,73 @@ class ChatAPITests(APITestCase):
             self.assertEqual(self.ask("Vad kostade en biljett vid Ohio Street Beach senaste dygnet?")["status"],
                              "unsupported")
             model_call.assert_not_called()
-            model_call.return_value = {"parts": [{"ref": "latest", "style": "sentence"}]}
+            model_call.return_value = {"claims": ["reading_age"]}
             self.assertEqual(self.ask()["status"], "ok")
         self.assertEqual(before, [list(model.objects.order_by("pk").values()) for model in models])
         self.assertEqual(len(mail.outbox), 0)
 
     @override_settings(AI_ENABLED="1", OLLAMA_MODEL="qwen2.5:3b")
-    def test_uses_the_model_plan_but_sends_only_server_selected_facts(self):
+    def test_model_explains_a_difference_using_verified_measurements(self):
         with patch("monitoring.ai.chat.client.chat_json") as model_call:
-            model_call.return_value = {"parts": [
-                {"ref": "statistical_deviation", "style": "compact"}, {"ref": "exceedance", "style": "sentence"},
-            ]}
-            result = self.ask(DEVIATIONS + " Private note: reader@example.com")
+            model_call.return_value = {"claims": ["net_change", "elapsed_time"]}
+            result = self.ask(HISTORY + " Private note: reader@example.com")
         self.assertEqual((result["source"], result["model"]), ("ai", "qwen2.5:3b"))
-        self.assertLess(result["text"].index("statistisk avvikelse"), result["text"].index("gränsöverskridande"))
-        self.assertNotIn("reader@example.com", str(model_call.call_args))
-        self.assertNotIn("test-password-only", str(model_call.call_args))
-        self.assertIn(OHIO_TURBIDITY, str(model_call.call_args))
-        self.assertNotIn("rainbow-beach", str(model_call.call_args))
+        self.assertIn("31,7 NTU", result["text"])
+        self.assertIn("604800 sekunder", result["text"])
+        context = json.loads(model_call.call_args.args[1])
+        self.assertEqual(context["scope"]["sensor_id"], OHIO_TURBIDITY)
+        self.assertEqual(context["claims"]["net_change"]["reading_ids"], [self.old.pk, self.flagged.pk])
+        self.assertEqual(context["claims"]["net_change"]["direction"], "up")
+        self.assertIn("förändrats", context["question_keywords"])
+        self.assertNotIn("reader", str(context))
+        self.assertNotIn("rainbow-beach", str(context))
+
+    @override_settings(AI_ENABLED="1")
+    def test_model_can_interpret_wording_outside_the_fixed_patterns(self):
+        question = "När avlästes temperaturen vid Ohio Street Beach?"
+        with override_settings(AI_ENABLED="0"):
+            self.assertEqual(self.ask(question)["status"], "unsupported")
+        with patch("monitoring.ai.chat.client.chat_json", side_effect=[
+            {"intent": "latest"}, {"claims": ["reading_age"]},
+        ]) as model_call:
+            result = self.ask(question)
+        self.assertEqual((result["status"], result["source"]), ("ok", "ai"))
+        self.assertEqual(result["facts"][0]["reading_id"], self.temp.pk)
+        self.assertIn("avlästes", model_call.call_args_list[0].args[1])
+
+    @override_settings(AI_ENABLED="1")
+    def test_model_intent_cannot_supply_a_new_scope_or_invent_a_period(self):
+        question = "När avlästes temperaturen vid Ohio Street Beach?"
+        with patch("monitoring.ai.chat.get_chat_data") as read:
+            for intent, status in (
+                ({"intent": "latest", "sensor_id": "rainbow-beach-temperature"}, "unsupported"),
+                ({"intent": "history"}, "clarify_period"),
+                ({"intent": "write"}, "unsupported"),
+            ):
+                with patch("monitoring.ai.chat.client.chat_json", return_value=intent):
+                    self.assertEqual(self.ask(question)["status"], status)
+            read.assert_not_called()
 
     @override_settings(AI_ENABLED="1")
     def test_model_cannot_substitute_facts_or_return_arbitrary_prose(self):
         cases = (
-            {"ref": "another_sensor", "style": "sentence"},
-            {"ref": "history", "style": "compact", "value": 41.7},
-            {"ref": "history", "style": "32 °C"},
-            {"ref": "history", "style": "went down"},
-            {"ref": "history", "style": "2 readings"},
-            {"ref": "history", "style": "6 days"},
-            {"ref": "history", "style": "sentence", "text": "<script>alert(1)</script>"},
+            {"claims": ["above_limit_9999"]},
+            {"claims": ["net_change", "net_change"]},
+            {"claims": [{"ref": "net_change", "value": "41.7", "unit": "°C"}]},
+            {"claims": [{"ref": "net_change", "direction": "down"}]},
+            {"claims": [{"ref": "elapsed_time", "seconds": 86400}]},
+            {"claims": ["net_change"], "count": 2},
+            {"claims": ["net_change"], "text": "<script>alert(1)</script>"},
         )
         with patch("monitoring.ai.chat.client.chat_json") as model_call:
-            for result_part in cases:
-                with self.subTest(part=result_part):
-                    model_call.return_value = {"parts": [result_part]}
+            for answer in cases:
+                with self.subTest(answer=answer):
+                    model_call.return_value = answer
                     result = self.ask(HISTORY)
                     self.assertEqual(result["source"], "fallback")
                     self.assertEqual(result["fallback_reason"], "invalid_model_answer")
                     self.assertEqual(result["facts"][0]["direction"], "up")
                     self.assertNotIn("<script>", result["text"])
-            model_call.return_value = {"parts": [{"ref": "exceedance", "style": "compact"}] * 2}
-            self.assertEqual(self.ask(DEVIATIONS)["fallback_reason"], "invalid_model_answer")
 
     @override_settings(AI_ENABLED="1", AI_TIMEOUT="4")
     def test_concurrency_timeout_and_recovery(self):
@@ -266,5 +316,5 @@ class ChatAPITests(APITestCase):
             self.assertEqual(self.ask()["fallback_reason"], "model_unavailable")
             self.assertEqual(ollama.call_args.kwargs["timeout"], 4)
         with patch("monitoring.ai.chat.client.chat_json",
-                   return_value={"parts": [{"ref": "latest", "style": "compact"}]}):
+                   return_value={"claims": ["reading_age"]}):
             self.assertEqual(self.ask()["source"], "ai")

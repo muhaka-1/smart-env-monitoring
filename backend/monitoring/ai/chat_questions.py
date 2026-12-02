@@ -56,7 +56,7 @@ _NUMBER_WORDS = {
 _RELATIVE = re.compile(
     r"\b(?:senaste|last|past|letzt(?:e|en|er))\s+"
     rf"(?:(\d+|{'|'.join(_NUMBER_WORDS)})\s+)?"
-    r"(timme\w*|dygn\w*|dag\w*|veck\w*|hours?|days?|weeks?|stunden?|tage?n?|wochen?)\b",
+    r"(timme(?:n)?|timmar(?:na)?|dygn\w*|dag\w*|veck\w*|hours?|days?|weeks?|stunden?|tage?n?|wochen?)\b",
     re.IGNORECASE,
 )
 
@@ -118,7 +118,7 @@ def _period(question, start, end, now):
     return "ok", start, end
 
 
-def interpret_question(question, selected, metric, start, end, now):
+def interpret_question(question, selected, metric, start, end, now, *, infer_kind=None):
     if _ACTION.search(question):
         return "read_only", None
     if _BATHING.search(question):
@@ -133,17 +133,21 @@ def interpret_question(question, selected, metric, start, end, now):
         kind = "deviation"
     elif _FLAGGED_READING.search(question):
         kind = "sensor_fault"
-    elif _HISTORY.search(question) or (measurement_question and (_RELATIVE.search(question) or start or end)):
+    elif _HISTORY.search(question):
         kind = "history"
     elif latest and (measurement_question or selected):
         kind = "latest"
+    elif measurement_question and (_RELATIVE.search(question) or start or end):
+        kind = "history"
+    elif infer_kind and measurement_question:
+        kind = None
     else:
         return "unsupported", None
 
     status, start, end = _period(question, start, end, now)
     if status != "ok":
         return status, None
-    if not start and (kind == "history" or (kind != "latest" and not latest)):
+    if kind and not start and (kind == "history" or (kind != "latest" and not latest)):
         return "clarify_period", None
 
     if len(metrics) > 1 or (metric and metrics and metrics[0] != metric):
@@ -152,4 +156,13 @@ def interpret_question(question, selected, metric, start, end, now):
     status, pair = _location(question, selected, metric)
     if not pair:
         return status, None
+    if kind is None:
+        # A model can classify wording but cannot supply a missing time range.
+        if re.search(r"\d|\b(?:senaste|last|past|letzt\w*|under|during|since|sedan|seit)\b", question, re.I):
+            return "clarify_period", None
+        kind = infer_kind()
+        if kind == "unsupported" or kind is None:
+            return "unsupported", None
+        if kind != "latest":
+            return "clarify_period", None
     return "ok", ChatQuery(kind, *pair, start, end)

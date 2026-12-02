@@ -18,7 +18,6 @@ STATUS_TEXT = {
     "insufficient_data": lambda: _("Förändringen kräver minst två mätningar med samma enhet."),
 }
 
-STYLES = ("sentence", "compact")
 DISPLAY_EXAMPLES = 3
 
 
@@ -37,16 +36,14 @@ def _reason(value):
         return _("Okänd orsak")
 
 
-def _render_fact(fact, sources, style):
+def _render_fact(fact, sources):
     kind = fact["kind"]
     if kind == "latest":
         source = sources[fact["reading_id"]]
         status = {Reading.Status.ANOMALY: _("Avvikelse"), Reading.Status.OK: "OK"}.get(
             source["status"], _("Okänd status"),
         )
-        template = (_("Senaste mätvärde: %(measurement)s. Status: %(status)s.")
-                    if style == "compact" else
-                    _("Den senaste mätningen var %(measurement)s. Den sparade statusen är %(status)s."))
+        template = _("Den senaste mätningen var %(measurement)s. Den sparade statusen är %(status)s.")
         return template % {"measurement": _measurement(source), "status": status}
     if kind == "history":
         if not fact["comparable"]:
@@ -59,9 +56,7 @@ def _render_fact(fact, sources, style):
         }[fact["direction"]]
         values = {"first": _measurement(first), "last": _measurement(last),
                   "direction": direction, "count": fact["count"]}
-        template = (_("%(count)d mätningar. Första: %(first)s. Sista: %(last)s. Det sista värdet var %(direction)s.")
-                    if style == "compact" else
-                    _("Urvalet innehåller %(count)d mätningar. Det sista värdet, %(last)s, var %(direction)s jämfört med det första, %(first)s."))
+        template = _("Urvalet innehåller %(count)d mätningar. Det sista värdet, %(last)s, var %(direction)s jämfört med det första, %(first)s.")
         return template % values
 
     label = {
@@ -82,10 +77,7 @@ def _render_fact(fact, sources, style):
                 "reason": _reason(source["assessment"]["reason"]),
             }
         lines.append(detail)
-    if style == "compact":
-        title = _("%(label)s: %(count)d.") % {"label": label, "count": fact["count"]}
-    else:
-        title = _("%(label)s i urvalet: %(count)d.") % {"label": label, "count": fact["count"]}
+    title = _("%(label)s i urvalet: %(count)d.") % {"label": label, "count": fact["count"]}
     if len(fact["matching_ids"]) > DISPLAY_EXAMPLES:
         title += " " + _("De senaste %(count)d exemplen visas här. Alla träffar i urvalet finns under källor.") % {
             "count": DISPLAY_EXAMPLES,
@@ -93,8 +85,7 @@ def _render_fact(fact, sources, style):
     return " ".join([title, *lines])
 
 
-def render_answer(data, parts):
-    facts = {fact["id"]: fact for fact in data["facts"]}
+def render_answer(data, explanations=()):
     sources = {source["reading_id"]: source for source in data["sources"]}
     scope = data["scope"]
     metric = Reading.Metric(scope["metric"]).label
@@ -103,7 +94,7 @@ def render_answer(data, parts):
         heading = _("%(sensor)s, %(metric)s. Period: %(start)s till %(end)s (UTC).") % fields
     else:
         heading = _("%(sensor)s, %(metric)s. Senaste mätningen fram till %(end)s (UTC).") % fields
-    paragraphs = [heading, *(_render_fact(facts[ref], sources, style) for ref, style in parts)]
+    paragraphs = [heading, *(_render_fact(fact, sources) for fact in data["facts"]), *explanations]
     if not sources:
         paragraphs.append(STATUS_TEXT["no_data"]())
     if data["coverage"]["truncated"]:
