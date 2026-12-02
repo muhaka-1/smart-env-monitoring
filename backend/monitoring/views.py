@@ -19,6 +19,8 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from . import services
+from .ai.chat_questions import MAX_QUESTION_LENGTH
+from .ai.chat_text import OFFICIAL_BATHING_URL
 from .serializers import SENSOR_ID_RE, ReadingSerializer
 from .models import Reading
 from .notifications import messages_for
@@ -97,6 +99,8 @@ class DashboardView(TemplateView):
         }
         if self.request.user.is_authenticated and self.template_name == "monitoring/dashboard.html":
             context["recent_notifications"] = messages_for(self.request.user)[:3]
+            context["chat_max_length"] = MAX_QUESTION_LENGTH
+            context["chat_information_url"] = OFFICIAL_BATHING_URL
         return context
 
 

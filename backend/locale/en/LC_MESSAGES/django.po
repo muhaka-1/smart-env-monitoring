@@ -945,3 +945,97 @@ msgstr "Invitations could not be sent to: %(users)s. The accounts remain inactiv
 #, python-format
 msgid "%(count)s rader hoppades över (ogiltiga eller dubbletter)."
 msgstr "%(count)s rows skipped (invalid or duplicate)."
+
+#, python-format
+msgid "Mätningens ålder: %(seconds)s sekunder."
+msgstr "Reading age: %(seconds)s seconds."
+
+#, python-format
+msgid "Tid mellan första och sista mätningen: %(seconds)s sekunder."
+msgstr "Time between the first and last readings: %(seconds)s seconds."
+
+#, python-format
+msgid "Skillnad från första till sista mätningen: %(value)s %(unit)s."
+msgstr "Change from first to last reading: %(value)s %(unit)s."
+
+#, python-format
+msgid "Vid %(timestamp)s låg värdet %(value)s %(unit)s över den sparade gränsen."
+msgstr "At %(timestamp)s, the reading was %(value)s %(unit)s above the recorded limit."
+
+msgid "Hämtar svar…"
+msgstr "Waiting for an answer…"
+
+msgid "Svaret är klart."
+msgstr "The answer is ready."
+
+msgid "Frågan behöver förtydligas."
+msgstr "Please clarify your question."
+
+msgid "Det finns inte tillräckligt med mätdata för frågan."
+msgstr "There is not enough measurement data to answer."
+
+msgid "Svaret innehåller inaktuella mätningar."
+msgstr "The answer includes stale readings."
+
+msgid "Kunde inte hämta ett svar. Försök igen."
+msgstr "Could not get an answer. Try again."
+
+msgid "Ladda om sidan och kontrollera att du är inloggad."
+msgstr "Reload the page and check that you are signed in."
+
+msgid "Skriv en fråga först."
+msgstr "Enter a question first."
+
+msgid "Automatiskt svar"
+msgstr "Automatic answer"
+
+msgid "Fram till"
+msgstr "Up to"
+
+msgid "Fråga om mätvärden"
+msgstr "Ask about measurements"
+
+msgid "Chatten läser och förklarar simulerade mätdata utan att ändra dem. Svaren är inte badråd."
+msgstr "The chat reads and explains simulated measurements without changing them. Its answers are not swimming advice."
+
+msgid "Aktivera JavaScript för att använda chatten."
+msgstr "Enable JavaScript to use the chat."
+
+msgid "Exempelfrågor"
+msgstr "Example questions"
+
+msgid "Vad är senaste temperaturen vid Ohio Street Beach?"
+msgstr "What is the latest temperature at Ohio Street Beach?"
+
+msgid "Senaste mätvärde"
+msgstr "Latest reading"
+
+msgid "Hur har turbiditeten vid Ohio Street Beach förändrats de senaste sju dagarna?"
+msgstr "How has turbidity at Ohio Street Beach changed over the last seven days?"
+
+msgid "Vilka mätningar av turbiditet vid Ohio Street Beach låg över gränsvärdet det senaste dygnet?"
+msgstr "Which turbidity readings at Ohio Street Beach exceeded the threshold in the past day?"
+
+msgid "Varför flaggades den senaste turbiditetsmätningen vid Ohio Street Beach?"
+msgstr "Why was the latest turbidity reading at Ohio Street Beach flagged?"
+
+msgid "Misstänkta sensorfel"
+msgstr "Suspected sensor faults"
+
+msgid "Din fråga"
+msgstr "Your question"
+
+msgid "Skicka fråga"
+msgstr "Send question"
+
+msgid "Svar"
+msgstr "Answer"
+
+msgid "Period (UTC)"
+msgstr "Period (UTC)"
+
+msgid "Officiell information om badvatten"
+msgstr "Official bathing water information"
+
+msgid "Källmätningar (UTC)"
+msgstr "Source readings (UTC)"

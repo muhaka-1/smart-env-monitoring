@@ -41,3 +41,6 @@ jobs:
 
       - name: Dashboard-tester
         run: node backend/monitoring/tests/dashboard.test.cjs
+
+      - name: Chattgränssnittstester
+        run: node --test backend/monitoring/tests/measurement_chat.test.cjs
