@@ -1,18 +1,48 @@
 """Public latest summary and authenticated historical assessments."""
 from datetime import datetime, timezone
 
-from django.utils.translation import get_language
+from django.utils.translation import get_language, gettext as _
 from django.utils.decorators import method_decorator
 from django.views.decorators.cache import never_cache
+from rest_framework import serializers
 from rest_framework.authentication import SessionAuthentication
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from ..models import ReadingAssessment
-from . import config, summary
+from ..models import Reading, ReadingAssessment
+from ..serializers import SENSOR_ID_RE
+from . import chat, config, summary
+from .chat_questions import MAX_QUESTION_LENGTH
 
 MAX_ASSESSMENTS = 50
+
+
+class ChatQuestionSerializer(serializers.Serializer):
+    question = serializers.CharField(max_length=MAX_QUESTION_LENGTH)
+    sensor_id = serializers.RegexField(SENSOR_ID_RE, required=False)
+    metric = serializers.ChoiceField(choices=Reading.Metric.choices, required=False)
+    start = serializers.DateTimeField(default_timezone=timezone.utc, required=False)
+    end = serializers.DateTimeField(default_timezone=timezone.utc, required=False)
+
+    def to_internal_value(self, data):
+        if isinstance(data, dict):
+            if set(data).difference(self.fields):
+                raise serializers.ValidationError({"detail": _("Skicka endast frågan och tillåtna mätfilter.")})
+            if "question" in data and not isinstance(data["question"], str):
+                raise serializers.ValidationError({"question": _("Ange frågan som text.")})
+        return super().to_internal_value(data)
+
+
+@method_decorator(never_cache, name="dispatch")
+class AIChatView(APIView):
+    authentication_classes = [SessionAuthentication]
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        question = ChatQuestionSerializer(data=request.data)
+        question.is_valid(raise_exception=True)
+        return Response(chat.get_chat_answer(**question.validated_data))
 
 
 @method_decorator(never_cache, name="dispatch")

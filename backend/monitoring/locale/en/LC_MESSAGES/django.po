@@ -112,3 +112,96 @@ msgstr "Status: %(status)s. Trend: %(trend)s."
 
 msgid "%(sensor)s (%(metric)s) %(value)s %(unit)s, gräns saknas."
 msgstr "%(sensor)s (%(metric)s) %(value)s %(unit)s, limit unavailable."
+
+msgid "Fråga om senaste mätvärde, historik, avvikelser eller misstänkta sensorfel."
+msgstr "Ask about the latest reading, historical readings, anomalies or suspected sensor faults."
+
+msgid "Chatten kan läsa och förklara mätdata. Ändringar och åtgärder stöds inte."
+msgstr "The chat can read and explain measurement data. Changes and actions are unavailable."
+
+msgid "Plattformen visar simulerade mätningar. Se Chicago Park District för officiell information om badvatten."
+msgstr "The platform shows simulated readings. See the Chicago Park District for official bathing water information."
+
+msgid "Ange en känd mätplats och välj temperatur eller turbiditet."
+msgstr "Enter a known measurement location and choose temperature or turbidity."
+
+msgid "Den valda mätpunkten och mätstorheten hittades inte."
+msgstr "The selected measurement point and metric were not found."
+
+msgid "Ange vilken period frågan gäller, till exempel de senaste sju dagarna."
+msgstr "Specify the period, for example the last seven days."
+
+msgid "Ange en giltig period på högst 30 dagar med en sluttid som inte ligger i framtiden."
+msgstr "Enter a valid period of up to 30 days with an end time no later than now."
+
+msgid "Det finns inga mätningar för den valda mätpunkten och perioden."
+msgstr "There are no readings for the selected measurement point and period."
+
+msgid "Förändringen kräver minst två mätningar med samma enhet."
+msgstr "Comparing change requires at least two readings with the same unit."
+
+msgid "Okänd orsak"
+msgstr "Unknown reason"
+
+msgid "Senaste mätvärde: %(measurement)s. Status: %(status)s."
+msgstr "Latest reading: %(measurement)s. Status: %(status)s."
+
+msgid "Den senaste mätningen var %(measurement)s. Den sparade statusen är %(status)s."
+msgstr "The latest reading was %(measurement)s. Its recorded status is %(status)s."
+
+msgid "högre"
+msgstr "higher"
+
+msgid "lägre"
+msgstr "lower"
+
+msgid "lika högt"
+msgstr "the same"
+
+msgid "%(count)d mätningar. Första: %(first)s. Sista: %(last)s. Det sista värdet var %(direction)s."
+msgstr "%(count)d readings. First: %(first)s. Last: %(last)s. The last value was %(direction)s."
+
+msgid "Urvalet innehåller %(count)d mätningar. Det sista värdet, %(last)s, var %(direction)s jämfört med det första, %(first)s."
+msgstr "The selection contains %(count)d readings. The last value, %(last)s, was %(direction)s compared with the first, %(first)s."
+
+msgid "Mätningar med sparat gränsöverskridande"
+msgstr "Readings with a recorded exceedance"
+
+msgid "Mätningar med statistisk avvikelse"
+msgstr "Readings with a statistical deviation"
+
+msgid "Mätningar med misstänkt sensorfel"
+msgstr "Readings with a suspected sensor fault"
+
+msgid "Sparad gräns: %(limit)s %(unit)s."
+msgstr "Recorded threshold: %(limit)s %(unit)s."
+
+msgid "Registrerad orsak: %(reason)s."
+msgstr "Recorded reason: %(reason)s."
+
+msgid "%(label)s: %(count)d."
+msgstr "%(label)s: %(count)d."
+
+msgid "%(label)s i urvalet: %(count)d."
+msgstr "%(label)s in the selection: %(count)d."
+
+msgid "De senaste %(count)d exemplen visas här. Alla träffar i urvalet finns under källor."
+msgstr "The latest %(count)d examples are shown here. All matches in the selection are listed in the sources."
+
+msgid "%(sensor)s, %(metric)s. Period: %(start)s till %(end)s (UTC)."
+msgstr "%(sensor)s, %(metric)s. Period: %(start)s to %(end)s (UTC)."
+
+msgid "%(sensor)s, %(metric)s. Senaste mätningen fram till %(end)s (UTC)."
+msgstr "%(sensor)s, %(metric)s. Latest reading up to %(end)s (UTC)."
+
+msgid "Perioden innehåller fler mätningar. Svaret bygger på de senaste %(count)d i urvalet."
+msgstr "The period contains more readings. This answer uses the latest %(count)d in the selection."
+
+msgid "Den senaste mätningen i urvalet är inaktuell enligt plattformens tidsgräns."
+msgstr "The latest reading in the selection is outdated according to the platform's age limit."
+
+msgid "Skicka endast frågan och tillåtna mätfilter."
+msgstr "Send only the question and supported measurement filters."
+
+msgid "Ange frågan som text."
+msgstr "Enter the question as text."

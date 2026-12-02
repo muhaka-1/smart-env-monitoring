@@ -7,6 +7,7 @@ Plattformen kan använda en **lokal** AI-modell via [Ollama](https://ollama.com)
 | Avvikelsedetektion och sensorfelsmarkering | Nej (statistik) | Markerar mätvärden som misstänkt sensorfel eller statistisk avvikelse |
 | Ollama-klient, konfiguration, reservläge | – | Gemensam grund för textfunktionerna |
 | "Läget just nu" på dashboarden | Ja, med reservtext | Kort sammanfattning, märkt som AI-genererad |
+| [Chatt-API för inloggade användare](chatbot.md) | Ja, med reservtext | Frågor om mätvärden, historik och bedömningar med källor |
 | Förklaring i avvikelsemejl | Ja, utelämnas annars | Två meningar om värdet och trenden |
 | Modelljämförelse | Ja | Kommando som provar flera modeller på samma indata |
 
@@ -41,7 +42,7 @@ OLLAMA_MODEL=llama3.2:3b
 | `AI_ENABLED` | `0` | `1` slår på textfunktionerna |
 | `OLLAMA_URL` | `http://127.0.0.1:11434` | Endast http/https utan inloggning; annars används standardadressen |
 | `OLLAMA_MODEL` | `llama3.2:3b` | Modellnamn enligt `ollama list` |
-| `AI_TIMEOUT` | `30` | Sekunder för sammanfattningen |
+| `AI_TIMEOUT` | `30` | Sekunder för sammanfattning och chatt |
 | `AI_MAIL_TIMEOUT` | `8` | Sekunder för mejlförklaringen (blockerar utskicket) |
 | `AI_COOLDOWN_SECONDS` | `60` | Paus efter fel |
 | `AI_SUMMARY_CACHE_SECONDS` | `300` | Hur länge en sammanfattning återanvänds |
@@ -85,7 +86,7 @@ Alla AI-tester mockar Ollama; CI behöver varken Ollama eller modell:
 
 ```bash
 cd backend
-python manage.py test monitoring.tests.test_ai_client monitoring.tests.test_ai_anomaly monitoring.tests.test_ai_summary monitoring.tests.test_ai_mail monitoring.tests.test_ai_compare
+python manage.py test monitoring.tests.test_ai_client monitoring.tests.test_ai_anomaly monitoring.tests.test_ai_summary monitoring.tests.test_ai_mail monitoring.tests.test_ai_compare monitoring.tests.test_ai_chat
 ```
 
 Manuell provning med riktig modell:

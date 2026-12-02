@@ -56,14 +56,19 @@ def get_latest_per_sensor():
     return [r for r in (get_latest(s) for s in get_sensor_ids()) if r]
 
 
-def query_history(sensor_id=None, start=None, end=None, limit=500, descending=False):
+def query_history(sensor_id=None, start=None, end=None, limit=500, descending=False,
+                  *, metric=None, include_assessments=False):
     qs = Reading.objects.all()
     if sensor_id:
         qs = qs.filter(sensor_id=sensor_id)
+    if metric:
+        qs = qs.filter(metric=metric)
     if start:
         qs = qs.filter(timestamp__gte=start)
     if end:
         qs = qs.filter(timestamp__lte=end)
+    if include_assessments:
+        qs = qs.select_related("assessment", "alert")
     rows = list(qs.order_by("-timestamp")[:limit])  # senaste N i intervallet
     if not descending:
         rows.reverse()
