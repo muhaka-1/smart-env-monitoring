@@ -1,5 +1,23 @@
 # Självregistrering och e-posttest (#128 och #129)
 
+## Sammanfattning
+
+- **#128 Registrering.** Besökare kan skapa ett vanligt konto från
+  inloggningssidan. Befintliga e-postadresser leder vidare till inloggning
+  eller lösenordsåterställning. Nya konton aktiveras med en engångslänk.
+- **#129 Inloggning och e-post.** Självregistrering, admininbjudningar,
+  lösenordsåterställning och datavarningar använder den gemensamma
+  e-posttjänsten. Vid aktivering förifylls det nya användarnamnet på
+  inloggningssidan.
+- **Administration.** Admin kan bjuda in användare och administratörer
+  samt visa, ändra och ta bort konton i samma databas. Både användarlistan
+  och sidhuvudet visar kontots roll.
+- **Verifiering.** 423 Django-tester, 28 simulatortester och 5
+  JavaScript-tester passerade. Leverans till en riktig inkorg återstår
+  att verifiera med projektets SMTP-konfiguration.
+
+## Registrering och aktivering
+
 På inloggningssidan leder **Skapa konto** till ett formulär för användarnamn
 och e-postadress. Kontot aktiveras när mottagaren följer länken i mejlet och
 väljer ett lösenord. Länken gäller i 72 timmar och kan användas en gång.
