@@ -7,7 +7,8 @@
   <meta name="referrer" content="same-origin">
   <title>{% block title %}{% translate "Badvattenkvalitet" %}{% endblock %} – {% translate "Miljöövervakning" %}</title>
   <link href="{% static 'monitoring/vendor/bootstrap.min.css' %}" rel="stylesheet">
-  <link href="{% static 'monitoring/interface.css' %}" rel="stylesheet">
+  <script src="{% static 'monitoring/theme.js' %}"></script>
+  <link href="{% static 'monitoring/interface.css' %}?v=3" rel="stylesheet">
   <link rel="icon" type="image/svg+xml" href="{% static 'monitoring/mark.svg' %}">
   {% block extra_head %}{% endblock %}
 </head>
@@ -18,14 +19,17 @@
     <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M4 12c4-7 8 7 12 0s8 7 12 0M4 20c4-7 8 7 12 0s8 7 12 0"/></svg></span>
     <span>{% translate "Badvattenkvalitet" %}<small>{% translate "Miljöövervakning" %}</small></span>
   </a>
-  {% if request.resolver_match.url_name != 'password_reset_done' %}<form action="{% url 'set_language' %}" method="post" class="language-switcher">
-    {% csrf_token %}<input name="next" type="hidden" value="{{ request.get_full_path }}">
-    <label class="visually-hidden" for="language-select">{% translate "Språk" %}</label>
-    <select id="language-select" name="language" aria-label="{% translate 'Språk' %}">
-      {% for language in languages %}<option value="{{ language.code }}"{% if language.code == LANGUAGE_CODE %} selected{% endif %}>{{ language.name_local }}</option>{% endfor %}
-    </select>
-    <button type="submit">{% translate "Byt språk" %}</button>
-  </form>{% endif %}
+  <div class="header-preferences">
+    {% if request.resolver_match.url_name != 'password_reset_done' %}<form action="{% url 'set_language' %}" method="post" class="language-switcher">
+      {% csrf_token %}<input name="next" type="hidden" value="{{ request.get_full_path }}">
+      <label class="visually-hidden" for="language-select">{% translate "Språk" %}</label>
+      <select id="language-select" name="language" aria-label="{% translate 'Språk' %}">
+        {% for language in languages %}<option value="{{ language.code }}"{% if language.code == LANGUAGE_CODE %} selected{% endif %}>{{ language.name_local }}</option>{% endfor %}
+      </select>
+      <button type="submit">{% translate "Byt språk" %}</button>
+    </form>{% endif %}
+    {% include "monitoring/theme_selector.html" %}
+  </div>
   {% if user.is_authenticated %}
   <div class="header-actions">
     <details class="account-menu">
@@ -43,6 +47,7 @@
   <nav class="public-navigation" aria-label="{% translate 'Huvudmeny' %}">
     <a href="{% url 'dashboard' %}#readings">{% translate "Mätvärden" %}</a>
     <a href="{% url 'dashboard' %}#about-readings">{% translate "Om mätvärdena" %}</a>
+    <a href="{% url 'dashboard' %}#measurement-chat" data-chat-shortcut>{% translate "AI-chatt" %}</a>
     <a class="btn btn-primary" href="{% url 'login' %}"{% if request.resolver_match.url_name == 'login' %} aria-current="page"{% endif %}>{% translate "Logga in" %}</a>
   </nav>
   {% endif %}
@@ -54,6 +59,8 @@
     <nav aria-label="{% translate 'Arbetsyta' %}">
       <a href="{% url 'dashboard' %}"{% if request.resolver_match.url_name == 'dashboard' %} aria-current="page"{% endif %}><span aria-hidden="true">◫</span> {% translate "Översikt" %}</a>
       <a href="{% url 'history' %}"{% if request.resolver_match.url_name == 'history' %} aria-current="page"{% endif %}><span aria-hidden="true">↗</span> {% translate "Historik" %}</a>
+      <a href="{% url 'dashboard' %}#measurement-chat" data-chat-shortcut><span class="chat-icon" aria-hidden="true"></span> {% translate "AI-chatt" %}</a>
+      <a href="{% url 'chat-history' %}"{% if request.resolver_match.url_name == 'chat-history' %} aria-current="page"{% endif %}>{% translate "Min chatthistorik" %}</a>
       <a href="{% url 'message-list' %}"{% if request.resolver_match.url_name == 'message-list' %} aria-current="page"{% endif %}><span aria-hidden="true">▤</span> {% translate "Meddelanden" %}</a>
       <a href="{% url 'report-list' %}"{% if request.resolver_match.url_name == 'report-list' or request.resolver_match.url_name == 'error-report' %} aria-current="page"{% endif %}><span aria-hidden="true">▥</span> {% translate "Rapporter" %}</a>
     </nav>
@@ -68,7 +75,7 @@
     <footer class="site-footer"><span>{% translate "Badvattenkvalitet" %}</span><span>{% translate "Simulerade data · Temperatur & turbiditet" %}</span></footer>
   </div>
 </div>
-<script src="{% static 'monitoring/interface.js' %}" defer></script>
+<script src="{% static 'monitoring/interface.js' %}?v=2" defer></script>
 {% block scripts %}{% endblock %}
 </body>
 </html>

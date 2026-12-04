@@ -11,7 +11,7 @@ from django.utils.translation import gettext as _, override
 
 from . import client, config, facts as facts_module
 from .grounding import numeric_statements, response_schema, selected_text
-from .beach_summary import beach_blocks
+from .beach_summary import beach_blocks, beach_readings
 
 log = logging.getLogger(__name__)
 MAX_LENGTH = 2000
@@ -66,12 +66,22 @@ def _language(language):
     return (language or "sv")[:2]
 
 
+def _fallback_summary(facts, language, generated_at):
+    return {
+        "text": fallback_text(facts, language),
+        "source": "fallback",
+        "generated_at": generated_at,
+        "model": None,
+        "beaches": beach_readings(facts["items"], language),
+    }
+
+
 def get_summary(language: str) -> dict:
     """Returnerar {'text', 'source': 'ai'|'fallback', 'generated_at', 'model'}."""
     language = _language(language)
     facts = facts_module.latest_facts()
     now = time.time()
-    fallback = {"text": fallback_text(facts, language), "source": "fallback", "generated_at": now, "model": None}
+    fallback = _fallback_summary(facts, language, now)
     if not config.enabled() or not facts["sensor_points"] or any(i.get("stale", False) for i in facts["items"]):
         return fallback
     signature = hashlib.sha256(json.dumps(facts, sort_keys=True).encode()).hexdigest()
@@ -86,14 +96,12 @@ def get_summary(language: str) -> dict:
         text = generate(facts, language)
     except client.AIUnavailable:
         current = facts_module.latest_facts()
-        return {"text": fallback_text(current, language), "source": "fallback",
-                "generated_at": time.time(), "model": None}
+        return _fallback_summary(current, language, time.time())
     finally:
         cache.delete(lock)
     current = facts_module.latest_facts()
     if current != facts:
-        return {"text": fallback_text(current, language), "source": "fallback",
-                "generated_at": time.time(), "model": None}
+        return _fallback_summary(current, language, time.time())
     result = {"text": text, "source": "ai", "generated_at": now, "model": config.model()}
     remaining = min((timezone.datetime.fromisoformat(i["timestamp"]) - timezone.now()).total_seconds()
                     + max(1, settings.READING_STALE_SECONDS) for i in facts["items"])

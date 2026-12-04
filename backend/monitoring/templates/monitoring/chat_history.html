@@ -1,0 +1,29 @@
+{% extends "monitoring/base.html" %}
+{% load i18n tz %}
+
+{% block title %}{% translate "Min chatthistorik" %}{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><h1>{% translate "Min chatthistorik" %}</h1></div>
+  <a href="{% url 'dashboard' %}#measurement-chat">{% translate "AI-chatt" %}</a>
+</div>
+{% for exchange in exchanges %}
+  <article id="svar-{{ exchange.pk }}" class="panel mb-3">
+    <h2 class="h5">{{ exchange.question }}</h2>
+    <p class="small text-muted">{% timezone "UTC" %}{{ exchange.created_at|date:"SHORT_DATETIME_FORMAT" }}{% endtimezone %} UTC</p>
+    <p>{{ exchange.answer.text|linebreaksbr }}</p>
+    {% if exchange.answer.history_url %}
+      <a class="btn btn-outline-secondary" href="{{ exchange.answer.history_url }}">{% translate "Visa mätvärden" %}</a>
+    {% endif %}
+    <a class="btn btn-outline-secondary" href="{% url 'chat-download' exchange.pk %}">{% translate "Hämta svar som text" %}</a>
+  </article>
+{% empty %}
+  <p>{% translate "Du har inga sparade frågor ännu." %}</p>
+{% endfor %}
+{% if is_paginated %}
+  <nav class="d-flex gap-3">
+    {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}">{% translate "Föregående" %}</a>{% endif %}
+    {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}">{% translate "Nästa" %}</a>{% endif %}
+  </nav>
+{% endif %}
+{% endblock %}

@@ -4,6 +4,7 @@ from datetime import timedelta
 from django.utils import timezone
 from unittest.mock import patch
 
+from django.contrib.auth import get_user_model
 from django.core.cache import cache
 from django.test import SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
@@ -178,4 +179,7 @@ class SummaryApiAndDashboardTests(TestCase):
         self.assertContains(response, 'data-label-ai="AI-generated"')
         de = self.client.get(reverse("dashboard"), headers={"accept-language": "de"})
         self.assertContains(de, "Aktuelle Lage")
-        self.assertContains(de, "Datenqualität")
+        self.assertNotContains(de, "Datenqualität")
+        self.client.force_login(get_user_model().objects.create_user("summary-reader"))
+        signed_in = self.client.get(reverse("dashboard"), headers={"accept-language": "de"})
+        self.assertContains(signed_in, "Datenqualität")

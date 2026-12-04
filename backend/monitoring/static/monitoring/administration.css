@@ -14,7 +14,7 @@ a { text-underline-offset: 3px; }
 #user-tools a:hover, #logout-form button:hover { background: var(--darkened-bg); color: var(--link-fg); }
 #user-tools strong { overflow-wrap: anywhere; }
 #logout-form { margin: 0; }
-#user-tools .theme-toggle { min-width: 40px; min-height: 40px; padding: 10px; border-radius: 8px; color: var(--body-fg); }
+#header .theme-picker select { min-height: 38px; border: 1px solid var(--border-color); border-radius: 8px; background: var(--admin-surface); color: var(--body-fg); padding: 6px 9px; font-size: 13px; }
 .platform-link { white-space: nowrap; padding: 10px 14px; border: 1px solid var(--border-color); border-radius: 8px; color: var(--link-fg) !important; font-weight: 600; font-size: 13px; }
 div.breadcrumbs { padding: 14px 32px; border-bottom: 1px solid var(--hairline-color); font-size: 12px; }
 .main { min-width: 0; }

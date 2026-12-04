@@ -228,12 +228,17 @@ console.log("Dashboard labels, status, intervals, axes, empty state and anomaly 
   }
   const downloads = [];
   const resizeHandlers = [];
+  const start = "2026-12-01T10:13:20.123Z";
+  const end = "2026-12-03T11:54:43.456Z";
   const authenticatedContext = vm.createContext({
     document: { ...document, getElementById: (id) => controls[id] },
     Chart: ChartMock, Date, Number, Set, URLSearchParams,
     requestAnimationFrame: (callback) => callback(),
     window: {
-      location: { assign: (url) => downloads.push(url) },
+      location: {
+        search: "?" + new URLSearchParams({ sensor_id: "test-sensor", start, end }),
+        assign: (url) => downloads.push(url),
+      },
       addEventListener: (event, handler) => {
         if (event === "resize") resizeHandlers.push(handler);
       },
@@ -267,6 +272,8 @@ console.log("Dashboard labels, status, intervals, axes, empty state and anomaly 
   for (const handler of controls["download-pdf"].listeners.click) handler();
   assert.equal(downloads.length, 1);
   assert.equal(new URL(downloads[0], "http://localhost").searchParams.get("sensor_id"), "test-sensor");
+  assert.equal(new URL(downloads[0], "http://localhost").searchParams.get("start"), start);
+  assert.equal(new URL(downloads[0], "http://localhost").searchParams.get("end"), end);
   authenticatedContext.renderChart({ metric: "turbidity", unit: "NTU", threshold: 30, results: rows });
   authenticatedContext.fetch = async () => ({ ok: false, status: 403 });
   await authenticatedContext.refreshDashboard();

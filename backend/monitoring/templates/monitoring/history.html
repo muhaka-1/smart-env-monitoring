@@ -43,4 +43,4 @@
   </div>
 
 {% endblock %}
-{% block scripts %}{{ dashboard_i18n|json_script:"dashboard-i18n" }}<script src="{% static 'monitoring/vendor/chart.umd.min.js' %}"></script><script src="{% static 'monitoring/dashboard.js' %}"></script>{% endblock %}
+{% block scripts %}{{ dashboard_i18n|json_script:"dashboard-i18n" }}<script src="{% static 'monitoring/vendor/chart.umd.min.js' %}"></script><script src="{% static 'monitoring/dashboard.js' %}?v=2"></script>{% endblock %}

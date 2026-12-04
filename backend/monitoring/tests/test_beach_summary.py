@@ -98,6 +98,11 @@ class BeachSummaryTests(TestCase):
         self.assertEqual(result["source"], "fallback")
         self.assertEqual(result["text"].count("inaktuell"), 6)
         self.assertNotIn("Trend:", result["text"])
+        self.assertEqual(len(result["beaches"]), 3)
+        ohio = next(beach for beach in result["beaches"] if beach["name"] == "Ohio Street Beach")
+        self.assertEqual([reading["metric"] for reading in ohio["readings"]], ["Temperatur", "Turbiditet"])
+        self.assertEqual([reading["threshold"] for reading in ohio["readings"]], [25.0, 30.0])
+        self.assertTrue(all(reading["stale"] and not reading["trend"] for reading in ohio["readings"]))
 
     @override_settings(AI_SUMMARY_CACHE_SECONDS="3600")
     def test_cache_is_limited_to_five_minutes(self):

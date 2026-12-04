@@ -22,7 +22,8 @@ from . import services
 from .ai.chat_questions import MAX_QUESTION_LENGTH
 from .ai.chat_text import OFFICIAL_BATHING_URL
 from .serializers import SENSOR_ID_RE, ReadingSerializer
-from .models import Reading
+from .chat_history import RESUMED_CHAT_SESSION, chat_result
+from .models import ChatExchange, Reading
 from .notifications import messages_for
 
 from django.contrib.auth.decorators import login_required
@@ -97,10 +98,16 @@ class DashboardView(TemplateView):
             "update_failed": _("Uppdateringen misslyckades"),
             "refresh_error": _("Kunde inte hämta nya mätvärden. Kontrollera anslutningen eller logga in igen. Ett nytt försök görs automatiskt."),
         }
-        if self.request.user.is_authenticated and self.template_name == "monitoring/dashboard.html":
-            context["recent_notifications"] = messages_for(self.request.user)[:3]
+        if self.template_name == "monitoring/dashboard.html":
             context["chat_max_length"] = MAX_QUESTION_LENGTH
             context["chat_information_url"] = OFFICIAL_BATHING_URL
+            if self.request.user.is_authenticated:
+                context["recent_notifications"] = messages_for(self.request.user)[:3]
+                exchange_id = self.request.session.pop(RESUMED_CHAT_SESSION, None)
+                if exchange_id is not None:
+                    exchange = ChatExchange.objects.filter(pk=exchange_id, user=self.request.user).first()
+                    if exchange:
+                        context["resumed_chat"] = chat_result(exchange)
         return context
 
 

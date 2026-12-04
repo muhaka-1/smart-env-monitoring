@@ -25,6 +25,12 @@ if (navigationButton && navigation) {
     }
   });
 }
+const chatPanel = document.getElementById("measurement-chat");
+if (chatPanel) {
+  document.querySelectorAll("[data-chat-shortcut]").forEach((link) => {
+    link.addEventListener("click", () => { chatPanel.open = true; });
+  });
+}
 document.querySelectorAll(".account-menu").forEach((menu) => {
   menu.addEventListener("keydown", (event) => {
     if (event.key === "Escape") {
