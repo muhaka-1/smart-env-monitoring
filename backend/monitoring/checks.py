@@ -1,15 +1,21 @@
 """Kontrollerar SMTP lokalt utan nätverksanrop eller hemligheter i feltexten."""
 from django.conf import settings
 from django.core.checks import Error, register
-from django.core.exceptions import ValidationError
+from django.core.exceptions import ImproperlyConfigured, ValidationError
 from django.core.validators import validate_email
+
+from .emails import platform_base_url
 
 
 @register("email")
 def smtp_configuration_checks(app_configs, **kwargs):
-    if settings.EMAIL_BACKEND != "django.core.mail.backends.smtp.EmailBackend":
-        return []
     errors = []
+    try:
+        platform_base_url()
+    except ImproperlyConfigured as exc:
+        errors.append(Error(str(exc), id="monitoring.E007"))
+    if settings.EMAIL_BACKEND != "django.core.mail.backends.smtp.EmailBackend":
+        return errors
     for field in ("EMAIL_HOST", "EMAIL_HOST_USER", "EMAIL_HOST_PASSWORD"):
         value = getattr(settings, field)
         if not isinstance(value, str) or not value.strip():

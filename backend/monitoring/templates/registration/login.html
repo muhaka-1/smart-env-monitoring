@@ -7,4 +7,5 @@
 <label for="login-username">{% translate "Användarnamn" %}</label><input id="login-username" name="username" value="{{ form.username.value|default:'' }}" autocomplete="username" maxlength="150" required autofocus>
 <label for="login-password">{% translate "Lösenord" %}</label><input id="login-password" name="password" type="password" autocomplete="current-password" required>
 <button type="submit">{% translate "Logga in" %}</button></form><p><a href="{% url 'password_reset' %}">{% translate "Glömt lösenord?" %}</a></p>
+<p><a href="{% url 'registration' %}">{% translate "Skapa konto" %}</a></p>
 {% endblock %}

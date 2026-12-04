@@ -28,6 +28,7 @@ class InterfaceTests(TestCase):
         self.client.force_login(self.reader)
         response = self.client.get(reverse("dashboard"))
         self.assertContains(response, "Min översikt")
+        self.assertContains(response, 'class="account-role">Användare')
         self.assertContains(response, "own-sensor")
         self.assertNotContains(response, "private-sensor")
         self.assertContains(response, 'id="summary-total"')

@@ -71,6 +71,7 @@ class AccountInvitation(models.Model):
     issued_at = models.DateTimeField()
     # Satt först när e-posttjänsten har accepterat utskicket; None betyder att inbjudan inte skickades.
     sent_at = models.DateTimeField(null=True, blank=True)
+    registration_email = models.EmailField(null=True, blank=True, unique=True)
 
 
 class UserLanguagePreference(models.Model):

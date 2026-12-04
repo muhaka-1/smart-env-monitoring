@@ -34,7 +34,7 @@ Följande funktioner är implementerade i `development`:
 - e-postvarningar vid upptäckta dataproblem samt sparade meddelanden för inloggade användare,
 - felrapport på skärmen och som PDF.
 
-Se [åtkomstkontroll](docs/access-control.md), [lösenord](docs/password.md), [inbjudningar](docs/invitations.md), [e-post](docs/email.md), [meddelanden](docs/notifications.md), [historik-PDF](docs/history-pdf.md) och [felrapporter](docs/error-reports.md) för detaljer och verifiering.
+Se [åtkomstkontroll](docs/access-control.md), [registrering](docs/registration.md), [lösenord](docs/password.md), [inbjudningar](docs/invitations.md), [e-post](docs/email.md), [meddelanden](docs/notifications.md), [historik-PDF](docs/history-pdf.md) och [felrapporter](docs/error-reports.md) för detaljer och verifiering.
 
 ## Team och ansvar
 

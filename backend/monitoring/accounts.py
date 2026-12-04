@@ -13,9 +13,21 @@ from django.core.exceptions import ImproperlyConfigured
 from django.urls import path, reverse, reverse_lazy
 
 from .emails import EmailDeliveryError, send_platform_email
-from .invitations import InvitationAcceptView, InvitationCompleteView
+from .invitations import (
+    ACTIVATED_USERNAME_SESSION_KEY, InvitationAcceptView, InvitationCompleteView, RegistrationAcceptView,
+)
+from .registration import RegistrationResendView, RegistrationSentView, RegistrationView
 
 log = logging.getLogger(__name__)
+
+
+class PlatformLoginView(auth_views.LoginView):
+    def get_initial(self):
+        initial = super().get_initial()
+        username = self.request.session.pop(ACTIVATED_USERNAME_SESSION_KEY, None)
+        if username:
+            initial["username"] = username
+        return initial
 
 
 class PlatformPasswordResetForm(PasswordResetForm):
@@ -41,6 +53,10 @@ class PlatformPasswordResetForm(PasswordResetForm):
 _T = "accounts/"
 
 urlpatterns = [
+    path("register/", RegistrationView.as_view(), name="registration"),
+    path("register/sent/", RegistrationSentView.as_view(), name="registration_sent"),
+    path("register/resend/", RegistrationResendView.as_view(), name="registration_resend"),
+    path("register/activate/<uidb64>/<token>/", RegistrationAcceptView.as_view(), name="registration_accept"),
     path("invite/complete/", InvitationCompleteView.as_view(), name="invitation_complete"),
     path("invite/<uidb64>/<token>/", InvitationAcceptView.as_view(), name="invitation_accept"),
     path(
