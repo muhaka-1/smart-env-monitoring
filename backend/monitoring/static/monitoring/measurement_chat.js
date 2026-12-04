@@ -16,6 +16,7 @@
   });
   const numbers = new Intl.NumberFormat(locale, { maximumSignificantDigits: 21, useGrouping: false });
   let busy = false;
+  const copy = field("copy");
 
   function showStatus(key, error = false) {
     status.classList.toggle("text-danger", error);
@@ -42,6 +43,23 @@
     field("question").textContent = asked;
     field("text").textContent = answer.text;
 
+    const historyLink = field("history-link");
+    if (historyLink) {
+      historyLink.hidden = !/^\/chat\/history\/#svar-\d+$/.test(answer.history_url);
+      if (!historyLink.hidden) historyLink.href = answer.history_url;
+    }
+    const downloadLink = field("download-link");
+    if (downloadLink) {
+      downloadLink.hidden = !/^\/chat\/history\/\d+\/answer\.txt$/.test(answer.download_url);
+      if (!downloadLink.hidden) downloadLink.href = answer.download_url;
+    }
+    if (copy) copy.hidden = !downloadLink || downloadLink.hidden;
+    const login = field("login");
+    if (login) {
+      login.hidden = !/^\/chat\/login\/[0-9a-f-]{36}\/$/.test(answer.login_url);
+      if (!login.hidden) login.href = answer.login_url;
+    }
+
     const period = field("period");
     const scope = answer.scope;
     field("period-line").hidden = !scope?.end;
@@ -60,13 +78,26 @@
     sources.hidden = answer.sources.length === 0;
     result.hidden = false;
 
-    if (answer.status.startsWith("clarify_") || ["invalid_period", "unknown_location", "unsupported"].includes(answer.status)) {
+    if (answer.status === "login_required") {
+      showStatus("loginRequired");
+    } else if (answer.status.startsWith("clarify_") || ["invalid_period", "unknown_location", "unsupported"].includes(answer.status)) {
       showStatus("clarify");
     } else if (["no_data", "insufficient_data"].includes(answer.status)) {
       showStatus("unavailable");
     } else {
       showStatus(answer.stale ? "stale" : "complete");
     }
+  }
+
+  if (copy) {
+    copy.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(`${field("question").textContent}\n\n${field("text").textContent}`);
+        showStatus("copied");
+      } catch {
+        showStatus("copyError", true);
+      }
+    });
   }
 
   for (const button of form.querySelectorAll("[data-example]")) {
@@ -80,16 +111,20 @@
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     if (busy) return;
-    const asked = question.value.trim();
+    const draft = question.value;
+    const asked = draft.trim();
     if (!asked) {
       showStatus("empty", true);
       question.focus();
       return;
     }
     busy = true;
+    question.value = "";
+    question.focus();
     submit.setAttribute("aria-disabled", "true");
     result.hidden = true;
     showStatus("loading");
+    let answered = false;
     try {
       const response = await fetch(form.action, {
         method: "POST",
@@ -104,18 +139,27 @@
       });
       if (response.status === 401 || response.status === 403) {
         showStatus("accessError", true);
+      } else if (response.status === 429) {
+        showStatus("rateError", true);
       } else if (!response.ok) {
         showStatus("error", true);
       } else {
         renderAnswer(await response.json(), asked);
+        answered = true;
       }
     } catch {
       result.hidden = true;
       showStatus("error", true);
     } finally {
+      if (!answered && question.value === "") question.value = draft;
       busy = false;
       submit.removeAttribute("aria-disabled");
     }
   });
   form.hidden = false;
+  const resumed = panel.querySelector("#resumed-chat-answer");
+  if (resumed) {
+    const answer = JSON.parse(resumed.textContent);
+    renderAnswer(answer, answer.question);
+  }
 })();

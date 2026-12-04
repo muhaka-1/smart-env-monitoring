@@ -9,8 +9,8 @@
   <article class="summary-card"><p>{% translate "Avvikelser" %}</p><strong id="summary-anomaly">—</strong><small>{% translate "Enligt senast uppmätt status" %}</small></article>
   <article class="summary-card"><p>{% translate "Inaktuella mätningar" %}</p><strong id="summary-stale">—</strong><small>{% translate "Behöver en ny uppdatering" %}</small></article>
 </div>
-{% include "monitoring/measurement_chat.html" %}
 {% endif %}
+{% include "monitoring/measurement_chat.html" %}
 <section id="ai-status" class="panel mb-4" aria-labelledby="ai-status-heading" data-summary-url="{% url 'ai-summary' %}" {% if user.is_authenticated %}data-assessments-url="{% url 'ai-assessments' %}"{% endif %}
   data-label-ai="{% translate 'AI-genererad' %}" data-label-auto="{% translate 'Automatisk sammanfattning' %}"
   data-label-generated="{% translate 'Skapad' %}" data-label-error="{% translate 'Sammanfattningen kunde inte hämtas.' %}"
@@ -40,5 +40,5 @@
 {{ dashboard_i18n|json_script:"dashboard-i18n" }}
 <script src="{% static 'monitoring/dashboard.js' %}"></script>
 <script src="{% static 'monitoring/ai_status.js' %}"></script>
-{% if user.is_authenticated %}<script src="{% static 'monitoring/measurement_chat.js' %}"></script>{% endif %}
+<script src="{% static 'monitoring/measurement_chat.js' %}"></script>
 {% endblock %}

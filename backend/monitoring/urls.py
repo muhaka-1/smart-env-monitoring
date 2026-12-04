@@ -10,6 +10,7 @@ urlpatterns = [
     path("messages/", MessageListAPI.as_view(), name="messages-api"),
     path("ai/summary/", ai_views.AISummaryView.as_view(), name="ai-summary"),
     path("ai/chat/", ai_views.AIChatView.as_view(), name="ai-chat"),
+    path("ai/chat/guest/", ai_views.GuestChatView.as_view(), name="ai-chat-guest"),
     path("ai/assessments/", ai_views.AIAssessmentListView.as_view(), name="ai-assessments"),
     path("health/", views.HealthView.as_view(), name="health"),
     path("sensors/", views.SensorListView.as_view(), name="sensors"),

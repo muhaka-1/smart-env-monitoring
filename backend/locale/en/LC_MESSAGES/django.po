@@ -1106,3 +1106,46 @@ msgstr "Your username is %(username)s."
 
 msgid "Länken gäller i 72 timmar och kan användas en gång."
 msgstr "The link is valid for 72 hours and can be used once."
+
+msgid ""
+"Logga in för att fråga om mätningar över tid eller misstänkta sensorfel."
+msgstr "Sign in to ask about readings over time or suspected sensor faults."
+
+msgid "Ladda om sidan och försök igen."
+msgstr "Reload the page and try again."
+
+msgid "För många frågor just nu. Vänta en stund och försök igen."
+msgstr "Too many questions right now. Wait a moment and try again."
+
+msgid "Logga in för att använda historiken."
+msgstr "Sign in to use history."
+
+msgid "Logga in för historik och delning"
+msgstr "Sign in for history and sharing"
+
+msgid "Du kan fortsätta ställa frågor som gäst. Nästa svar ersätter det här i chatten. Logga in här om du vill spara eller dela just det här svaret."
+msgstr "You can keep asking questions as a guest. The next answer will replace this one in the chat. Sign in here to save or share this answer."
+
+msgid "Min chatthistorik"
+msgstr "My chat history"
+
+msgid "Visa i historik"
+msgstr "View in history"
+
+msgid "Visa mätvärden"
+msgstr "View readings"
+
+msgid "Hämta svar som text"
+msgstr "Download answer as text"
+
+msgid "Kopiera svar"
+msgstr "Copy answer"
+
+msgid "Svaret kopierades."
+msgstr "Answer copied."
+
+msgid "Kunde inte kopiera svaret. Hämta det som text i stället."
+msgstr "Could not copy the answer. Download it as text."
+
+msgid "Du har inga sparade frågor ännu."
+msgstr "You have no saved questions yet."

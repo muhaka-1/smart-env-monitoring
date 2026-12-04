@@ -54,6 +54,7 @@
     <nav aria-label="{% translate 'Arbetsyta' %}">
       <a href="{% url 'dashboard' %}"{% if request.resolver_match.url_name == 'dashboard' %} aria-current="page"{% endif %}><span aria-hidden="true">◫</span> {% translate "Översikt" %}</a>
       <a href="{% url 'history' %}"{% if request.resolver_match.url_name == 'history' %} aria-current="page"{% endif %}><span aria-hidden="true">↗</span> {% translate "Historik" %}</a>
+      <a href="{% url 'chat-history' %}"{% if request.resolver_match.url_name == 'chat-history' %} aria-current="page"{% endif %}>{% translate "Min chatthistorik" %}</a>
       <a href="{% url 'message-list' %}"{% if request.resolver_match.url_name == 'message-list' %} aria-current="page"{% endif %}><span aria-hidden="true">▤</span> {% translate "Meddelanden" %}</a>
       <a href="{% url 'report-list' %}"{% if request.resolver_match.url_name == 'report-list' or request.resolver_match.url_name == 'error-report' %} aria-current="page"{% endif %}><span aria-hidden="true">▥</span> {% translate "Rapporter" %}</a>
     </nav>

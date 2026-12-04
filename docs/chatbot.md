@@ -1,6 +1,10 @@
 # AI-chatt för mätdata
 
-Chatten ger inloggade användare svar om simulerade badvattenmätningar. Öppna **Fråga om mätvärden** på dashboarden och skriv en fråga eller välj ett exempel. Svaret visar vald period, källmätningar och om en modell bidrog till svaret. Testformuläret för API:t finns också kvar.
+## Sammanfattning
+
+**Fråga om mätvärden** är öppen på startsidan och översikten. Besökare kan fråga om senaste mätvärden. Logga in för frågor om tidigare mätningar, avvikelser och sensorfel. **Visa i historik** öppnar det sparade svaret i chatthistoriken. För svar med mätunderlag öppnar **Visa mätvärden** där rätt mätpunkt och period.
+
+Frågefältet töms när en fråga skickas och markören flyttas tillbaka dit. Vid fel kommer frågan tillbaka om fältet är tomt. I gästens svarsruta leder **Logga in för historik och delning** tillbaka till exakt samma fråga och svar efter inloggningen. Svaret sparas då i **Min chatthistorik** och kan kopieras eller hämtas som text. Gäster kan fortsätta ställa frågor direkt. Svarsrutan förklarar att nästa svar ersätter det som visas och att länken sparar det aktuella svaret.
 
 ## Starta lokalt
 
@@ -28,7 +32,14 @@ Set-Location sensor
 python -m sensor_sim --transport http --offline --count 24 --interval 1
 ```
 
-## Skriv en fråga i webbläsaren
+## Testa som gäst
+
+1. Öppna [startsidan på port 8002](http://127.0.0.1:8002/#measurement-chat) i ett privat webbläsarfönster och ställ en fråga om senaste mätvärdet.
+2. Kontrollera att inloggningslänken och texten visas i svarsrutan. Skicka en till fråga och kontrollera att det nya svaret visas direkt.
+3. Klicka på **Logga in för historik och delning** i svarsrutan. Logga in med testkontot i samma fönster inom 30 minuter. Kontrollera att samma fråga och svar visas i chatten efter inloggningen.
+4. Klicka på **Visa i historik**. Kontrollera att svaret finns i kontot och att **Visa mätvärden** öppnar underlaget för rätt mätpunkt och period när de finns. Prova att kopiera svaret och hämta det som text.
+
+## Skriv en fråga som inloggad
 
 1. Öppna [dashboarden på port 8002](http://127.0.0.1:8002/) och logga in med ditt lokala testkonto.
 2. Öppna **Fråga om mätvärden**, välj en exempelfråga och tryck på **Skicka fråga**.
@@ -50,7 +61,7 @@ Om `stale` är `true` överstiger den senaste mätningen i urvalet plattformens 
 
 ## API och begränsningar
 
-`POST /api/ai/chat/` kräver en aktiv Django-session och CSRF-token. För egna webbklienter ska token skickas med rubriken `X-CSRFToken`. Det inbyggda testformuläret hanterar token.
+`POST /api/ai/chat/` kräver en aktiv Django-session och CSRF-token. För egna webbklienter ska token skickas med rubriken `X-CSRFToken`. Det inbyggda testformuläret hanterar token. Gäster använder `POST /api/ai/chat/guest/` med en CSRF-token för frågor om senaste mätvärdet.
 
 - `question` är obligatoriskt och får vara 1–400 tecken. `sensor_id` och `metric` (`temperature` eller `turbidity`) är valfria. En fråga gäller en mätpunkt och en mätstorhet. Vid oklar plats eller period ber API:t om en precisering. Felaktiga JSON-fält och datumformat ger HTTP 400.
 - Ange en relativ period som ”senaste två timmarna” eller skicka både `start` och `end` i ISO 8601. Använd en av metoderna per fråga. Tider utan tidszon tolkas som UTC. Båda intervallgränserna ingår, och svaret redovisar tiden i UTC. En fråga om den senaste mätningen inom en period returnerar bara den senaste träffen.
@@ -58,7 +69,7 @@ Om `stale` är `true` överstiger den senaste mätningen i urvalet plattformens 
 - `facts` refererar till `sources` via mätningarnas id. Ett gränsöverskridande bygger på sparad status och den sparade gränsen när den finns. Statistiska avvikelser och misstänkta sensorfel hämtas från sparade bedömningar. Samma mätning kan ha både en gränsstatus och en bedömning.
 - Django validerar mätpunkt, mätstorhet och period. Ollama kan tolka mätfrågor som inte matchar de fasta frågemönstren, till exempel ”När avlästes temperaturen vid Ohio Street Beach?”. En historik-, avvikelse- eller sensorfelsfråga utan entydig period behöver förtydligas. Modellen kan inte ange en egen mätpunkt eller period.
 - Ollama väljer relevanta påståenden för förklaringen, som skillnaden mellan två källvärden, tiden mellan dem eller hur mycket ett värde låg över den sparade gränsen. Django beräknar dessa påståenden, kopplar dem till källmätningar och bygger den lokaliserade texten efter att ha kontrollerat alla referenser. Endast referenser till förberedda påståenden godtas i modellsvaret.
-- Chatten läser mätdata och sparar ingen chatthistorik. Ollama får bara godkända mätord från frågan samt avgränsade fakta. Råa frågor och kontouppgifter stannar i Django. Chatten använder högst ett samtidigt modellanrop per serverprocess samt `AI_TIMEOUT` och `AI_COOLDOWN_SECONDS`. En fråga kan behöva ett anrop för tolkning och ett för förklaring. Vid avstängd eller upptagen modell, timeout eller ogiltigt modellsvar används databaserad reservtext när det finns underlag.
+- Frågor och svar sparas för inloggade användare och visas enbart för kontots ägare. De fyra senaste gästsvaren kan återupptas inom 30 minuter i samma webbläsarsession. Bara svaret vars inloggningslänk används sparas i kontot. Gäster kan ställa upp till tio frågor per minut från samma IP-adress. Ollama får bara godkända mätord och avgränsade fakta. Råa frågor och kontouppgifter stannar i Django. Chatten använder högst ett samtidigt modellanrop per serverprocess samt `AI_TIMEOUT` och `AI_COOLDOWN_SECONDS`. Vid avstängd eller upptagen modell, timeout eller ogiltigt modellsvar används databaserad reservtext när det finns underlag.
 
 ## Automatiska tester
 

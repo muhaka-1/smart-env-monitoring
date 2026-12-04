@@ -48,6 +48,7 @@ const $ = (id) => document.getElementById(id);
 let chart = null;
 let selected = null;
 let activeRange = "all";
+let linkedRange = null;
 let latestReadings = [];
 let inFlight = false;         // förhindrar överlappande uppdateringar (issue #24)
 let pendingRefresh = false;
@@ -234,7 +235,7 @@ function updateIntervalSummary(range) {
 
 function historyUrl() {
   if (activeRange) updateRangeInputs();
-  const range = validateRange($("from").value, $("to").value);
+  const range = linkedRange || validateRange($("from").value, $("to").value);
   updateIntervalSummary(range);
   if (!range.valid) return { error: range.message };
   const p = new URLSearchParams({ sensor_id: selected, limit: 200 });
@@ -250,7 +251,7 @@ function reportUrl() {
 
   if (activeRange) updateRangeInputs();
 
-  const range = validateRange($("from").value, $("to").value);
+  const range = linkedRange || validateRange($("from").value, $("to").value);
   updateIntervalSummary(range);
 
   if (!range.valid) {
@@ -291,8 +292,19 @@ async function refresh() {
       const sensors = (await getJSON("/api/sensors/")).results;
       renderSensorOptions(sensors);
       if (!selected && sensors.length) {
-        const requested = new URLSearchParams(window.location.search || "").get("sensor_id");
+        const link = new URLSearchParams(window.location.search || "");
+        const requested = link.get("sensor_id");
         selected = sensors.includes(requested) ? requested : sensors[0];
+        if (selected === requested && link.has("start") && link.has("end")) {
+          const range = validateRange(link.get("start"), link.get("end"));
+          if (range.valid) {
+            linkedRange = range;
+            activeRange = null;
+            $("from").value = toLocalInput(range.start);
+            $("to").value = toLocalInput(range.end);
+            markActiveRange();
+          }
+        }
       }
       if (selected) $("sensor").value = selected;
     }
@@ -347,10 +359,11 @@ if (HAS_HISTORY_PANEL) {
     window.location.assign(report.url);
   });
   for (const id of ["from", "to"]) {
-    $(id).addEventListener("input", () => { activeRange = null; markActiveRange(); });
+    $(id).addEventListener("input", () => { linkedRange = null; activeRange = null; markActiveRange(); });
   }
   document.querySelectorAll(".range-preset").forEach((button) => {
     button.addEventListener("click", () => {
+      linkedRange = null;
       activeRange = button.dataset.range;
       markActiveRange();
       updateRangeInputs();
@@ -358,6 +371,7 @@ if (HAS_HISTORY_PANEL) {
     });
   });
   $("reset").addEventListener("click", () => {
+    linkedRange = null;
     activeRange = "all";
     markActiveRange();
     updateRangeInputs();

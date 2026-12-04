@@ -40,12 +40,14 @@ class InterfaceTests(TestCase):
         self.assertNotContains(response, "own-sensor")
         self.assertNotContains(response, "private-sensor")
 
-    def test_dashboard_chat_is_available_only_to_signed_in_users(self):
+    def test_dashboard_shows_chat_and_limits_guest_options(self):
         self.addCleanup(activate, get_language())
         url = reverse("dashboard")
         guest = self.client.get(url)
-        self.assertNotContains(guest, 'id="measurement-chat"')
-        self.assertNotContains(guest, "measurement_chat.js")
+        self.assertContains(guest, 'id="measurement-chat"')
+        self.assertContains(guest, f'action="{reverse("ai-chat-guest")}" method="post"')
+        self.assertContains(guest, "data-example=", count=1)
+        self.assertNotContains(guest, 'data-result="copy"')
 
         self.client.force_login(self.reader)
         for language, heading in (
