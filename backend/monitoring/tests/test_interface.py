@@ -47,13 +47,16 @@ class InterfaceTests(TestCase):
         self.assertContains(guest, 'id="measurement-chat"')
         self.assertContains(guest, f'action="{reverse("ai-chat-guest")}" method="post"')
         self.assertContains(guest, "data-example=", count=1)
+        self.assertContains(guest, 'data-theme-select')
+        self.assertContains(guest, 'href="/#measurement-chat" data-chat-shortcut')
+        self.assertLess(guest.content.index(b'id="ai-status"'), guest.content.index(b'id="measurement-chat"'))
         self.assertNotContains(guest, 'data-result="copy"')
 
         self.client.force_login(self.reader)
         for language, heading in (
-            ("sv", "Fråga om mätvärden"),
-            ("en", "Ask about measurements"),
-            ("de", "Fragen zu Messwerten"),
+            ("sv", "AI-chatt"),
+            ("en", "AI chat"),
+            ("de", "KI-Chat"),
         ):
             with self.subTest(language=language):
                 response = self.client.get(url, HTTP_ACCEPT_LANGUAGE=language)
@@ -62,6 +65,8 @@ class InterfaceTests(TestCase):
                 self.assertContains(response, f'action="{reverse("ai-chat")}" method="post"')
                 self.assertContains(response, "measurement_chat.js")
                 self.assertContains(response, "data-example=", count=4)
+                self.assertContains(response, 'href="/#measurement-chat" data-chat-shortcut')
+                self.assertContains(response, 'data-theme-select')
 
     def test_shared_navigation_has_active_page_and_post_logout(self):
         self.client.force_login(self.reader)
@@ -90,6 +95,10 @@ class InterfaceTests(TestCase):
         self.assertContains(response, "Badvattenkvalitet · Administration")
         self.assertContains(response, "Till plattformen")
         self.assertContains(response, "administration.css")
+        self.assertContains(response, 'data-theme-select')
+        self.assertContains(response, 'monitoring/theme.js')
+        self.client.logout()
+        self.assertContains(self.client.get(reverse("admin:login")), 'data-theme-select')
 
     def test_error_templates_do_not_expose_exception_details(self):
         from django.template.loader import render_to_string

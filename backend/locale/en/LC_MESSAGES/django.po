@@ -1014,6 +1014,27 @@ msgstr "Automatic answer"
 msgid "Fram till"
 msgstr "Up to"
 
+msgid "Tema"
+msgstr "Theme"
+
+msgid "System"
+msgstr "System"
+
+msgid "Ljust"
+msgstr "Light"
+
+msgid "Mörkt"
+msgstr "Dark"
+
+msgid "AI-chatt"
+msgstr "AI chat"
+
+msgid "Gränsvärde saknas"
+msgstr "No threshold set"
+
+msgid "Inaktuellt värde"
+msgstr "Stale reading"
+
 msgid "Fråga om mätvärden"
 msgstr "Ask about measurements"
 

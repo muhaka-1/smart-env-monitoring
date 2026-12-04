@@ -2,7 +2,7 @@
 
 ## Sammanfattning
 
-**Fråga om mätvärden** är öppen på startsidan och översikten. Besökare kan fråga om senaste mätvärden. Logga in för frågor om tidigare mätningar, avvikelser och sensorfel. **Visa i historik** öppnar det sparade svaret i chatthistoriken. För svar med mätunderlag öppnar **Visa mätvärden** där rätt mätpunkt och period.
+**AI-chatt** ligger under **Läget just nu** på startsidan och översikten. Besökare kan fråga om senaste mätvärden. Logga in för frågor om tidigare mätningar, avvikelser och sensorfel. **Visa i historik** öppnar det sparade svaret i chatthistoriken. För svar med mätunderlag öppnar **Visa mätvärden** där rätt mätpunkt och period.
 
 Frågefältet töms när en fråga skickas och markören flyttas tillbaka dit. Vid fel kommer frågan tillbaka om fältet är tomt. I gästens svarsruta leder **Logga in för historik och delning** tillbaka till exakt samma fråga och svar efter inloggningen. Svaret sparas då i **Min chatthistorik** och kan kopieras eller hämtas som text. Gäster kan fortsätta ställa frågor direkt. Svarsrutan förklarar att nästa svar ersätter det som visas och att länken sparar det aktuella svaret.
 
@@ -42,7 +42,7 @@ python -m sensor_sim --transport http --offline --count 24 --interval 1
 ## Skriv en fråga som inloggad
 
 1. Öppna [dashboarden på port 8002](http://127.0.0.1:8002/) och logga in med ditt lokala testkonto.
-2. Öppna **Fråga om mätvärden**, välj en exempelfråga och tryck på **Skicka fråga**.
+2. Öppna **AI-chatt**, välj en exempelfråga och tryck på **Skicka fråga**.
 3. Kontrollera märkningen, perioden och **Källmätningar (UTC)** mot mätdata. Prova även med tangentbord och byt språk i sidhuvudet.
 
 [API-testformuläret](http://127.0.0.1:8002/api/ai/chat/?format=api) visar råsvaret för felsökning. `HTTP 405` är väntat vid öppning med GET. Välj **application/json** och skicka till exempel `{"question":"Vad är senaste temperaturen vid Ohio Street Beach?"}` med **POST**.

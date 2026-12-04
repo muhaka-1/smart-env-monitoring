@@ -153,30 +153,36 @@ function renderChart(data) {
   const name = `${LABELS[data.metric] || t("value")} (${data.unit || ""})`;
   const points = rows.map((r) => ({ x: Date.parse(r.timestamp), y: r.value, status: r.status }));
   const dense = rows.length > 60;
+  const dark = document.documentElement?.dataset?.bsTheme === "dark";
+  const labelColor = dark ? "#e6edf4" : "#536578";
+  const gridColor = dark ? "#35495c" : "#dce4ec";
+  const anomalyColor = dark ? "#ff8394" : "#dc3545";
+  const normalColor = dark ? "#53cc96" : "#198754";
   const datasets = [
-    { label: name, data: points, borderColor: "#0d6efd", tension: 0.2,
-      pointBackgroundColor: rows.map((r) => (isAnomaly(r.status) ? "#dc3545" : "#198754")),
+    { label: name, data: points, borderColor: dark ? "#78aaff" : "#0d6efd", tension: 0.2,
+      pointBackgroundColor: rows.map((r) => (isAnomaly(r.status) ? anomalyColor : normalColor)),
       pointStyle: rows.map((r) => (isAnomaly(r.status) ? "triangle" : "circle")),
       pointRadius: rows.map((r) => (isAnomaly(r.status) ? 5 : dense ? 0 : 3)),
       pointHoverRadius: 6 },
   ];
   if (data.threshold != null) {
-    datasets.push({ label: t("threshold_label"), data: points.map((point) => ({ x: point.x, y: data.threshold })), borderColor: "#dc3545",
+    datasets.push({ label: t("threshold_label"), data: points.map((point) => ({ x: point.x, y: data.threshold })), borderColor: anomalyColor,
       borderDash: [6, 4], pointRadius: 0 });
   }
   const cfg = { datasets };
   explanation.textContent = t("chart_explanation");
-  const options = { locale: LOCALE, responsive: true, maintainAspectRatio: false, animation: false, parsing: false, plugins: { tooltip: { callbacks: {
+  const options = { locale: LOCALE, responsive: true, maintainAspectRatio: false, animation: false, parsing: false, plugins: { legend: { labels: { color: labelColor } }, tooltip: { callbacks: {
     title: (items) => items.length ? fmt(items[0].parsed.x) : "",
     label: (item) => item.datasetIndex === 0
       ? `${name}: ${formatNumber(item.parsed.y)} ${data.unit || ""} · ${isAnomaly(item.raw.status) ? `⚠ ${t("anomaly")}` : "✔ OK"}`
       : `${t("threshold_label")}: ${formatNumber(item.parsed.y)} ${data.unit || ""}`,
   } } }, scales: {
-    x: { type: "linear", title: { display: true, text: t("time_local") }, ticks: {
+    x: { type: "linear", grid: { color: gridColor }, title: { display: true, color: labelColor, text: t("time_local") }, ticks: {
+      color: labelColor,
       maxTicksLimit: 3, minRotation: 0, maxRotation: 0,
       callback: (value) => new Date(value).toLocaleString(LOCALE, { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }),
     } },
-    y: { title: { display: true, text: data.unit ? `${t("value")} (${data.unit})` : t("value") } },
+    y: { grid: { color: gridColor }, ticks: { color: labelColor }, title: { display: true, color: labelColor, text: data.unit ? `${t("value")} (${data.unit})` : t("value") } },
   } };
   if (chart) {
     chart.data = cfg;
@@ -341,6 +347,7 @@ async function refresh() {
 }
 
 if (HAS_HISTORY_PANEL) {
+  window.addEventListener("platform-theme-change", refresh);
   window.addEventListener("resize", () => {
     requestAnimationFrame(() => {
       if (chart) chart.resize();

@@ -5,7 +5,7 @@
 {% block content %}
 <div class="page-heading">
   <div><h1>{% translate "Min chatthistorik" %}</h1></div>
-  <a href="{% url 'dashboard' %}#measurement-chat">{% translate "Fråga om mätvärden" %}</a>
+  <a href="{% url 'dashboard' %}#measurement-chat">{% translate "AI-chatt" %}</a>
 </div>
 {% for exchange in exchanges %}
   <article id="svar-{{ exchange.pk }}" class="panel mb-3">

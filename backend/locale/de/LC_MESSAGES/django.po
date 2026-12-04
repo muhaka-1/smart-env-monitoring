@@ -1014,6 +1014,27 @@ msgstr "Automatische Antwort"
 msgid "Fram till"
 msgstr "Bis"
 
+msgid "Tema"
+msgstr "Design"
+
+msgid "System"
+msgstr "System"
+
+msgid "Ljust"
+msgstr "Hell"
+
+msgid "Mörkt"
+msgstr "Dunkel"
+
+msgid "AI-chatt"
+msgstr "KI-Chat"
+
+msgid "Gränsvärde saknas"
+msgstr "Kein Grenzwert festgelegt"
+
+msgid "Inaktuellt värde"
+msgstr "Veralteter Messwert"
+
 msgid "Fråga om mätvärden"
 msgstr "Fragen zu Messwerten"
 

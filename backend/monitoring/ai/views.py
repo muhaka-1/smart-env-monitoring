@@ -77,6 +77,7 @@ class AISummaryView(APIView):
         return Response({
             "text": data["text"], "source": data["source"], "model": data["model"],
             "ai_enabled": config.enabled(),
+            "beaches": data.get("beaches", []),
             "generated_at": datetime.fromtimestamp(data["generated_at"], timezone.utc).isoformat(),
         })
 
