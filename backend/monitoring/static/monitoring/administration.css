@@ -117,7 +117,9 @@ body.popup #content { padding: 20px; }
 .administration-account summary::-webkit-details-marker { display: none; }
 .administration-avatar { display: grid; place-items: center; width: 36px; height: 36px; background: var(--darkened-bg); border-radius: 50%; color: var(--body-fg); font-weight: 700; }
 .administration-username { max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.administration-role { border: 1px solid var(--hairline-color); border-radius: 6px; font-size: .75rem; padding: 2px 6px; white-space: nowrap; }
 .administration-account-links { position: absolute; right: 0; top: calc(100% + 12px); z-index: 100; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; width: min(280px, 80vw); padding: 10px; background: var(--admin-surface); border: 1px solid var(--border-color); border-radius: 12px; box-shadow: 0 12px 32px #1832471a; box-sizing: border-box; }
+.administration-account-name { display: none; }
 .selector-chosen-title label { color: #fff; }
 @media (prefers-color-scheme: dark) {
 html[data-theme="auto"] {
@@ -166,6 +168,7 @@ ul.messagelist li { margin: 16px 18px 0; }
 #changelist #toolbar form input[type="text"] { width: 100%; flex: 1 1 160px; min-width: 0; }
 #changelist #toolbar form label { flex-shrink: 0; }
 .administration-username { display: none; }
+.administration-account-name { display: block; width: 100%; margin: 0; overflow-wrap: anywhere; }
 .aligned .form-row > div { width: 100%; max-width: 100%; box-sizing: border-box; }
 .selector, .selector-available, .selector-chosen, .selector select { width: 100%; max-width: 100%; box-sizing: border-box; }
 }

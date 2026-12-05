@@ -13,6 +13,11 @@
 </form>
 {% else %}
 <h1>{% translate "Länken fungerar inte" %}</h1>
+{% if registration %}
+<p role="alert">{% translate "Aktiveringslänken är ogiltig, har gått ut eller har redan använts." %}</p>
+<p><a href="{% url 'registration_resend' %}">{% translate "Begär ny aktiveringslänk" %}</a></p>
+{% else %}
 <p role="alert">{% translate "Inbjudningslänken är ogiltig, har gått ut eller har redan använts. Kontakta administratören för en ny inbjudan." %}</p>
+{% endif %}
 {% endif %}
 {% endblock %}

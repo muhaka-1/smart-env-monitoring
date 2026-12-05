@@ -52,3 +52,10 @@ class SmtpCheckTests(SimpleTestCase):
             EMAIL_HOST_USER="", EMAIL_HOST_PASSWORD="", EMAIL_USE_TLS=False,
         ):
             self.assertEqual(self.check_email(), [])
+
+    def test_platform_url_must_be_valid_for_account_links(self):
+        with override_settings(
+            EMAIL_BACKEND="django.core.mail.backends.console.EmailBackend",
+            PLATFORM_BASE_URL="not-a-url",
+        ):
+            self.assertEqual([error.id for error in self.check_email()], ["monitoring.E007"])

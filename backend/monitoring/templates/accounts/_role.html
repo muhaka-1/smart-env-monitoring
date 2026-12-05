@@ -1,0 +1,1 @@
+{% load i18n %}{% if user.is_staff and user.is_superuser %}{% translate "Administratör" %}{% elif user.is_staff %}{% translate "Personal" %}{% else %}{% translate "Användare" context "account role" %}{% endif %}

@@ -36,6 +36,7 @@
 .account-menu summary::-webkit-details-marker { display: none; }
 .account-avatar { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: #e4eef4; color: var(--brand); font-weight: 700; flex-shrink: 0; }
 .account-name { max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .9rem; }
+.account-role { border: 1px solid var(--line); border-radius: 6px; color: var(--muted); font-size: .75rem; padding: 2px 6px; white-space: nowrap; }
 .account-dropdown { position: absolute; top: calc(100% + 14px); right: 0; width: min(280px, 85vw); border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: 0 12px 32px #1832471a; padding: 8px; }
 .account-dropdown a, .account-dropdown button { display: block; width: 100%; border: 0; background: none; color: var(--ink); text-align: left; padding: 10px 12px; border-radius: 8px; text-decoration: none; }
 .account-dropdown a:hover, .account-dropdown button:hover { background: var(--background); }

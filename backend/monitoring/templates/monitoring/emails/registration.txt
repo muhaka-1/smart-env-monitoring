@@ -1,0 +1,6 @@
+{% load i18n %}{% translate "Öppna länken för att bekräfta din e-postadress och välja lösenord." %}
+
+{{ action_url }}
+
+{% blocktranslate %}Ditt användarnamn är {{ username }}.{% endblocktranslate %}
+{% translate "Länken gäller i 72 timmar och kan användas en gång." %}

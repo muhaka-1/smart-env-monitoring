@@ -29,7 +29,7 @@
   {% if user.is_authenticated %}
   <div class="header-actions">
     <details class="account-menu">
-      <summary><span class="account-avatar" aria-hidden="true">{{ user.get_username|first|upper }}</span><span class="account-name">{{ user.get_username }}</span><span aria-hidden="true">⌄</span><span class="visually-hidden">{% translate "Mitt konto" %}</span></summary>
+      <summary><span class="account-avatar" aria-hidden="true">{{ user.get_username|first|upper }}</span><span class="account-name">{{ user.get_username }}</span><span class="account-role">{% include "accounts/_role.html" %}</span><span aria-hidden="true">⌄</span><span class="visually-hidden">{% translate "Mitt konto" %}</span></summary>
       <div class="account-dropdown">
         <p class="menu-caption">{% blocktranslate with username=user.get_username %}Inloggad som {{ username }}{% endblocktranslate %}</p>
         <a href="{% url 'password_change' %}">{% translate "Byt lösenord" %}</a>

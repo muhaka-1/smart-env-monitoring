@@ -871,6 +871,28 @@ msgstr "Home"
 msgid "Användare"
 msgstr "Users"
 
+msgctxt "account role"
+msgid "Användare"
+msgstr "User"
+
+msgid "Administratör"
+msgstr "Administrator"
+
+msgid "Personal"
+msgstr "Staff"
+
+msgid "Roll"
+msgstr "Role"
+
+msgid "Lägg till konto"
+msgstr "Add account"
+
+msgid "Skicka inbjudan"
+msgstr "Send invitation"
+
+msgid "Mottagaren får en länk via e-post. Kontot aktiveras när mottagaren öppnar länken och väljer ett lösenord."
+msgstr "The recipient gets a link by email. The account is activated when the recipient opens the link and chooses a password."
+
 msgid "Förhandsgranskning"
 msgstr "Preview"
 
@@ -1039,3 +1061,48 @@ msgstr "Official bathing water information"
 
 msgid "Källmätningar (UTC)"
 msgstr "Source readings (UTC)"
+
+msgid "Skapa konto"
+msgstr "Create account"
+
+msgid "Ange användarnamn och e-postadress. Du väljer lösenord via länken i mejlet."
+msgstr "Enter a username and email address. You will choose a password using the link in the email."
+
+msgid "Skicka aktiveringslänk"
+msgstr "Send activation link"
+
+msgid "Begär ny aktiveringslänk"
+msgstr "Request a new activation link"
+
+msgid "Ange e-postadressen som du använde vid registreringen."
+msgstr "Enter the email address you used to register."
+
+msgid "Tillbaka till registreringen"
+msgstr "Back to registration"
+
+msgid "Om uppgifterna kan användas för att aktivera ett konto skickar vi en länk. Öppna länken och välj lösenord."
+msgstr "If the details can be used to activate an account, we will send a link. Open it to choose a password."
+
+msgid "Kontrollera även skräpposten. Om inget mejl kommer fram kan du begära en ny länk efter en minut."
+msgstr "Check your spam folder too. If the email does not arrive, you can request a new link after one minute."
+
+msgid "E-postadressen används redan. Logga in om ditt konto är aktiverat."
+msgstr "This email address is already in use. Sign in if your account has been activated."
+
+msgid "Användarnamnet används redan. Välj ett annat användarnamn."
+msgstr "This username is already in use. Choose another username."
+
+msgid "Aktiveringslänken är ogiltig, har gått ut eller har redan använts."
+msgstr "The activation link is invalid, has expired or has already been used."
+
+msgid "Aktivera ditt konto"
+msgstr "Activate your account"
+
+msgid "Öppna länken för att bekräfta din e-postadress och välja lösenord."
+msgstr "Open the link to confirm your email address and choose a password."
+
+msgid "Ditt användarnamn är %(username)s."
+msgstr "Your username is %(username)s."
+
+msgid "Länken gäller i 72 timmar och kan användas en gång."
+msgstr "The link is valid for 72 hours and can be used once."

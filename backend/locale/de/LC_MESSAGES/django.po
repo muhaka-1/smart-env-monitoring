@@ -871,6 +871,28 @@ msgstr "Startseite"
 msgid "Användare"
 msgstr "Benutzer"
 
+msgctxt "account role"
+msgid "Användare"
+msgstr "Benutzer"
+
+msgid "Administratör"
+msgstr "Administrator"
+
+msgid "Personal"
+msgstr "Personal"
+
+msgid "Roll"
+msgstr "Rolle"
+
+msgid "Lägg till konto"
+msgstr "Konto hinzufügen"
+
+msgid "Skicka inbjudan"
+msgstr "Einladung senden"
+
+msgid "Mottagaren får en länk via e-post. Kontot aktiveras när mottagaren öppnar länken och väljer ett lösenord."
+msgstr "Der Empfänger erhält einen Link per E-Mail. Das Konto wird aktiviert, sobald der Empfänger den Link öffnet und ein Passwort wählt."
+
 msgid "Förhandsgranskning"
 msgstr "Vorschau"
 
@@ -1039,3 +1061,48 @@ msgstr "Offizielle Informationen zum Badegewässer"
 
 msgid "Källmätningar (UTC)"
 msgstr "Zugrunde liegende Messwerte (UTC)"
+
+msgid "Skapa konto"
+msgstr "Konto erstellen"
+
+msgid "Ange användarnamn och e-postadress. Du väljer lösenord via länken i mejlet."
+msgstr "Geben Sie einen Benutzernamen und eine E-Mail-Adresse ein. Über den Link in der E-Mail wählen Sie ein Passwort."
+
+msgid "Skicka aktiveringslänk"
+msgstr "Aktivierungslink senden"
+
+msgid "Begär ny aktiveringslänk"
+msgstr "Neuen Aktivierungslink anfordern"
+
+msgid "Ange e-postadressen som du använde vid registreringen."
+msgstr "Geben Sie die bei der Registrierung verwendete E-Mail-Adresse ein."
+
+msgid "Tillbaka till registreringen"
+msgstr "Zurück zur Registrierung"
+
+msgid "Om uppgifterna kan användas för att aktivera ett konto skickar vi en länk. Öppna länken och välj lösenord."
+msgstr "Wenn mit den Angaben ein Konto aktiviert werden kann, senden wir einen Link. Öffnen Sie ihn, um ein Passwort zu wählen."
+
+msgid "Kontrollera även skräpposten. Om inget mejl kommer fram kan du begära en ny länk efter en minut."
+msgstr "Prüfen Sie auch den Spam-Ordner. Wenn keine E-Mail ankommt, können Sie nach einer Minute einen neuen Link anfordern."
+
+msgid "E-postadressen används redan. Logga in om ditt konto är aktiverat."
+msgstr "Diese E-Mail-Adresse wird bereits verwendet. Melden Sie sich an, wenn Ihr Konto aktiviert wurde."
+
+msgid "Användarnamnet används redan. Välj ett annat användarnamn."
+msgstr "Dieser Benutzername wird bereits verwendet. Wählen Sie einen anderen Benutzernamen."
+
+msgid "Aktiveringslänken är ogiltig, har gått ut eller har redan använts."
+msgstr "Der Aktivierungslink ist ungültig, abgelaufen oder wurde bereits verwendet."
+
+msgid "Aktivera ditt konto"
+msgstr "Aktivieren Sie Ihr Konto"
+
+msgid "Öppna länken för att bekräfta din e-postadress och välja lösenord."
+msgstr "Öffnen Sie den Link, um Ihre E-Mail-Adresse zu bestätigen und ein Passwort zu wählen."
+
+msgid "Ditt användarnamn är %(username)s."
+msgstr "Ihr Benutzername ist %(username)s."
+
+msgid "Länken gäller i 72 timmar och kan användas en gång."
+msgstr "Der Link ist 72 Stunden gültig und kann einmal verwendet werden."
