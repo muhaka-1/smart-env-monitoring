@@ -9,8 +9,9 @@
   <h2>{% translate 'Förhandsgranskning' %}</h2>
   <p>{% blocktranslate with count=report.rows|length %}{{ count }} rader lästa:{% endblocktranslate %} <strong>{% blocktranslate with count=report.valid_rows|length %}{{ count }} giltiga{% endblocktranslate %}</strong>,
      <strong>{% blocktranslate with count=report.invalid_rows|length %}{{ count }} med fel{% endblocktranslate %}</strong>. {% translate 'Inget konto har skapats ännu.' %}</p>
+  <div class="administration-table-scroll" role="region" aria-label="{% translate 'Förhandsgranskning' %}" tabindex="0">
   <table>
-    <thead><tr><th>{% translate 'Rad' %}</th><th>{% translate 'Användarnamn' %}</th><th>{% translate 'E-postadress' %}</th><th>{% translate 'Resultat' %}</th></tr></thead>
+    <thead><tr><th scope="col">{% translate 'Rad' %}</th><th scope="col">{% translate 'Användarnamn' %}</th><th scope="col">{% translate 'E-postadress' %}</th><th scope="col">{% translate 'Resultat' %}</th></tr></thead>
     <tbody>
     {% for row in report.rows %}
       <tr>
@@ -20,6 +21,7 @@
     {% endfor %}
     </tbody>
   </table>
+  </div>
   <form method="post" style="margin-top:1em">{% csrf_token %}
     <input type="hidden" name="step" value="confirm">
     <input type="hidden" name="preview_token" value="{{ preview_token }}">
@@ -43,7 +45,10 @@
      {% translate 'Filen kontrolleras och förhandsgranskas innan något konto sparas. Högst 500 rader.' %}</p>
   <form method="post" enctype="multipart/form-data">{% csrf_token %}
     <input type="hidden" name="step" value="preview">
-    <input type="file" name="file" accept=".csv,text/csv" required>
+    <div class="administration-upload">
+      <label for="import-file">{% include "monitoring/icon.html" with icon="file" only %} {% translate "CSV-fil" %}</label>
+      <input id="import-file" type="file" name="file" accept=".csv,text/csv" required>
+    </div>
     <input type="submit" value="{% translate 'Förhandsgranska' %}" class="default">
   </form>
 {% endif %}

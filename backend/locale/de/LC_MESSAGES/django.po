@@ -1106,3 +1106,84 @@ msgstr "Ihr Benutzername ist %(username)s."
 
 msgid "Länken gäller i 72 timmar och kan användas en gång."
 msgstr "Der Link ist 72 Stunden gültig und kann einmal verwendet werden."
+
+msgid "Mätplatser"
+msgstr "Messstellen"
+
+msgid "AI-assistent"
+msgstr "KI-Assistent"
+
+msgid "Inom projektgräns"
+msgstr "Innerhalb der Projektgrenze"
+
+msgid "Mätvärde saknas"
+msgstr "Kein Messwert"
+
+msgid "Vattentemperatur"
+msgstr "Wassertemperatur"
+
+msgid "Inga mätplatser matchar filtret."
+msgstr "Keine Messstelle entspricht dem Filter."
+
+msgid "Karta över mätplatser"
+msgstr "Karte der Messstellen"
+
+msgid "Sök mätplats"
+msgstr "Messstelle suchen"
+
+msgid "Sök mätplats…"
+msgstr "Messstelle suchen…"
+
+msgid "Sökförslag"
+msgstr "Suchvorschläge"
+
+msgid "Filtrera efter status"
+msgstr "Nach Status filtern"
+
+msgid "Alla statusar"
+msgstr "Alle Status"
+
+msgid "Zooma in"
+msgstr "Vergrößern"
+
+msgid "Zooma ut"
+msgstr "Verkleinern"
+
+msgid "Återställ kartan"
+msgstr "Kartenansicht zurücksetzen"
+
+msgid "Kartbakgrunden kan inte visas. Mätplatserna finns i listan."
+msgstr "Die Hintergrundkarte konnte nicht geladen werden. Die Messstellen stehen weiterhin in der Liste."
+
+msgid "Följ vattentemperatur och turbiditet vid tre mätplatser längs Michigansjön."
+msgstr "Verfolgen Sie Wassertemperatur und Trübung an drei Messstellen am Michigansee."
+
+msgid "Läget i mätområdet"
+msgstr "Übersicht des Messgebiets"
+
+msgid "Fördjupa dig i mätningarna"
+msgstr "Messwerte vertiefen"
+
+msgid "Öppna arbetsytan"
+msgstr "Arbeitsbereich öffnen"
+
+msgid "Filtrera mätningar"
+msgstr "Messwerte filtern"
+
+msgid "Mätplats"
+msgstr "Messstelle"
+
+msgid "Mätvärden i tabell"
+msgstr "Messwerttabelle"
+
+msgid "Inkorg"
+msgstr "Posteingang"
+
+msgid "Alla rapporter"
+msgstr "Alle Berichte"
+
+msgid "Filtrera avvikelser"
+msgstr "Abweichungen filtern"
+
+msgid "CSV-fil"
+msgstr "CSV-Datei"

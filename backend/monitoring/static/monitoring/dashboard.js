@@ -49,6 +49,9 @@ let chart = null;
 let selected = null;
 let activeRange = "all";
 let latestReadings = [];
+let readingsSnapshot;
+let historySnapshot;
+let historySensors = [];
 let inFlight = false;         // förhindrar överlappande uppdateringar (issue #24)
 let pendingRefresh = false;
 
@@ -135,9 +138,48 @@ function renderCards(items) {
   }
 }
 
+function renderWorkspaceReadings(items, emptyMessage) {
+  const table = $("reading-table");
+  if (!table) return;
+  const snapshot = JSON.stringify([emptyMessage, items.map(reading => [
+    reading, Date.now() - Date.parse(reading.timestamp) > STALE_MS,
+  ])]);
+  if (readingsSnapshot === snapshot) return;
+  readingsSnapshot = snapshot;
+  const focusedUrl = table.contains(document.activeElement) && document.activeElement.href;
+  const rows = items.map(reading => {
+    const row = el("tr");
+    const heading = el("th");
+    heading.scope = "row";
+    const history = el("a", "", sensorOptionLabel(reading.sensor_id));
+    history.href = `${MAIN.dataset.historyUrl}?sensor_id=${encodeURIComponent(reading.sensor_id)}`;
+    heading.append(history);
+    const anomaly = isAnomaly(reading.status);
+    const stale = !Number.isFinite(Date.parse(reading.timestamp)) || Date.now() - Date.parse(reading.timestamp) > STALE_MS;
+    const status = el("span", "reading-status", stale ? t("stale") : anomaly ? t("anomaly") : "OK");
+    status.dataset.state = stale ? "stale" : anomaly ? "anomaly" : "ok";
+    const cell = el("td");
+    cell.append(status);
+    row.append(heading, el("td", "reading-value", formatReading(reading.value) + " " + reading.unit), cell,
+      el("td", "", reading.threshold == null ? "—" : formatNumber(reading.threshold) + " " + reading.unit),
+      el("td", "", fmt(reading.timestamp)));
+    return row;
+  });
+  if (!rows.length) {
+    const row = el("tr");
+    const cell = el("td", "text-muted", emptyMessage);
+    cell.colSpan = 5;
+    row.append(cell);
+    rows.push(row);
+  }
+  table.replaceChildren(...rows);
+  if (focusedUrl) Array.from(table.querySelectorAll("a")).find(link => link.href === focusedUrl)?.focus({ preventScroll: true });
+}
+
 function renderChart(data) {
   const rows = data.results;
   const mixed = rows.length > 0 && data.metric == null;
+  renderHistoryTable(mixed ? [] : rows, data.unit);
   const message = $("history-message");
   const explanation = $("chart-explanation");
   message.textContent = mixed ? t("mixed_history") :
@@ -153,14 +195,14 @@ function renderChart(data) {
   const points = rows.map((r) => ({ x: Date.parse(r.timestamp), y: r.value, status: r.status }));
   const dense = rows.length > 60;
   const datasets = [
-    { label: name, data: points, borderColor: "#0d6efd", tension: 0.2,
-      pointBackgroundColor: rows.map((r) => (isAnomaly(r.status) ? "#dc3545" : "#198754")),
+    { label: name, data: points, borderColor: "#174eae", tension: 0.2,
+      pointBackgroundColor: rows.map((r) => (isAnomaly(r.status) ? "#a12924" : "#ffffff")),
       pointStyle: rows.map((r) => (isAnomaly(r.status) ? "triangle" : "circle")),
       pointRadius: rows.map((r) => (isAnomaly(r.status) ? 5 : dense ? 0 : 3)),
       pointHoverRadius: 6 },
   ];
   if (data.threshold != null) {
-    datasets.push({ label: t("threshold_label"), data: points.map((point) => ({ x: point.x, y: data.threshold })), borderColor: "#dc3545",
+    datasets.push({ label: t("threshold_label"), data: points.map((point) => ({ x: point.x, y: data.threshold })), borderColor: "#a12924",
       borderDash: [6, 4], pointRadius: 0 });
   }
   const cfg = { datasets };
@@ -182,6 +224,21 @@ function renderChart(data) {
     chart.options = options;
     chart.update("none");
   } else chart = new Chart($("chart"), { type: "line", data: cfg, options });
+}
+
+function renderHistoryTable(rows, unit = "") {
+  const details = $("history-details");
+  if (!details) return;
+  details.hidden = !rows.length;
+  const snapshot = JSON.stringify([rows, unit]);
+  if (historySnapshot === snapshot) return;
+  historySnapshot = snapshot;
+  $("history-reading-rows").replaceChildren(...rows.map(reading => {
+    const row = el("tr");
+    row.append(el("td", "", fmt(reading.timestamp)), el("td", "", formatNumber(reading.value) + " " + unit),
+      el("td", "", isAnomaly(reading.status) ? t("anomaly") : "OK"));
+    return row;
+  }));
 }
 
 function toLocalInput(date) {
@@ -268,6 +325,7 @@ function reportUrl() {
 }
 
 function renderRangeError(message) {
+  renderHistoryTable([]);
   $("history-message").textContent = message;
   $("history-message").className = "alert alert-warning";
   $("chart").hidden = true;
@@ -275,12 +333,28 @@ function renderRangeError(message) {
   if (chart) { chart.destroy(); chart = null; }
 }
 
-function renderSensorOptions(sensors) {
-  const sel = $("sensor");
+function renderOptions(sel, values, label) {
   const current = Array.from(sel.options).map((o) => o.value).join("|");
-  if (current !== sensors.join("|")) {
-    sel.replaceChildren(...sensors.map((s) => { const o = el("option", "", sensorOptionLabel(s)); o.value = s; return o; }));
+  if (current !== values.join("|")) {
+    sel.replaceChildren(...values.map((value) => {
+      const option = el("option", "", label(value));
+      option.value = value;
+      return option;
+    }));
   }
+}
+
+const locationId = (id) => id.replace(/-(turbidity|temperature)$/, "");
+
+function renderSensorOptions(sensors) {
+  const location = $("history-location");
+  if (!location) {
+    renderOptions($("sensor"), sensors, sensorOptionLabel);
+    return;
+  }
+  renderOptions(location, [...new Set(sensors.map(locationId))], sensorDisplayName);
+  if (selected) location.value = locationId(selected);
+  renderOptions($("sensor"), sensors.filter(id => locationId(id) === location.value), sensorMetricLabel);
 }
 
 async function refresh() {
@@ -288,16 +362,18 @@ async function refresh() {
   inFlight = true;
   try {
     if (HAS_HISTORY_PANEL) {
-      const sensors = (await getJSON("/api/sensors/")).results;
-      renderSensorOptions(sensors);
-      if (!selected && sensors.length) {
+      historySensors = (await getJSON("/api/sensors/")).results;
+      if (!historySensors.includes(selected)) {
         const requested = new URLSearchParams(window.location.search || "").get("sensor_id");
-        selected = sensors.includes(requested) ? requested : sensors[0];
+        selected = historySensors.includes(requested) ? requested : historySensors[0];
       }
+      renderSensorOptions(historySensors);
       if (selected) $("sensor").value = selected;
     }
     latestReadings = (await getJSON("/api/readings/latest/")).results;
     renderCards(latestReadings);
+    renderWorkspaceReadings(latestReadings, t("no_readings"));
+    globalThis.updateStationMap?.(latestReadings, STALE_MS);
     const summary = {
       "summary-total": latestReadings.length,
       "summary-anomaly": latestReadings.filter((r) => isAnomaly(r.status)).length,
@@ -310,6 +386,8 @@ async function refresh() {
       const history = historyUrl();
       if (history.error) renderRangeError(history.error);
       else renderChart(await getJSON(history.url));
+    } else if (HAS_HISTORY_PANEL) {
+      renderRangeError(t("no_readings"));
     }
     $("updated").textContent = t("updated", { time: new Date().toLocaleTimeString(LOCALE) });
     $("error").classList.add("d-none");
@@ -319,6 +397,8 @@ async function refresh() {
     }
     if (latestReadings.length) renderCards(latestReadings);
     else if ($("cards")) $("cards").replaceChildren(el("p", "text-muted", t("unavailable")));
+    renderWorkspaceReadings(latestReadings, t("unavailable"));
+    globalThis.updateStationMap?.(latestReadings, STALE_MS);
     $("updated").textContent = t("update_failed");
     $("error").textContent = t("refresh_error");
     $("error").classList.remove("d-none");
@@ -329,6 +409,13 @@ async function refresh() {
 }
 
 if (HAS_HISTORY_PANEL) {
+  $("history-location")?.addEventListener("change", (event) => {
+    const available = historySensors.filter(id => locationId(id) === event.target.value);
+    selected = available.find(id => sensorMetricLabel(id) === sensorMetricLabel($("sensor").value)) || available[0];
+    renderSensorOptions(historySensors);
+    if (selected) $("sensor").value = selected;
+    refresh();
+  });
   window.addEventListener("resize", () => {
     requestAnimationFrame(() => {
       if (chart) chart.resize();

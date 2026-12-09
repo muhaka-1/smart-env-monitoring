@@ -40,6 +40,25 @@ class InterfaceTests(TestCase):
         self.assertNotContains(response, "own-sensor")
         self.assertNotContains(response, "private-sensor")
 
+    def test_public_station_map_uses_shared_readings_without_sample_values(self):
+        self.addCleanup(activate, get_language())
+        response = self.client.get(reverse("dashboard"), HTTP_ACCEPT_LANGUAGE="en")
+        for value in ("Map of monitoring sites", 'id="station-status"', 'id="station-results"',
+                      "leaflet.js", "station-data.js", "station-map.js"):
+            self.assertContains(response, value)
+        self.assertNotContains(response, "357.35")
+
+    def test_dedicated_assistant_keeps_dashboard_route_and_login_boundary(self):
+        self.addCleanup(activate, get_language())
+        url = reverse("dashboard") + "?section=assistant"
+        self.assertNotContains(self.client.get(url), 'id="measurement-chat"')
+        self.client.force_login(self.reader)
+        response = self.client.get(url, HTTP_ACCEPT_LANGUAGE="en")
+        self.assertContains(response, "<h1>AI assistant</h1>")
+        self.assertContains(response, 'class="panel measurement-chat my-4" open')
+        self.assertContains(response, f'action="{reverse("ai-chat")}" method="post"')
+        self.assertNotContains(response, "station-map.js")
+
     def test_dashboard_chat_is_available_only_to_signed_in_users(self):
         self.addCleanup(activate, get_language())
         url = reverse("dashboard")

@@ -1,5 +1,5 @@
 {% load i18n %}
-<details id="measurement-chat" class="panel measurement-chat my-4"
+<details id="measurement-chat" class="panel measurement-chat my-4"{% if expanded %} open{% endif %}
   data-loading="{% translate 'Hämtar svar…' %}"
   data-complete="{% translate 'Svaret är klart.' %}"
   data-clarify="{% translate 'Frågan behöver förtydligas.' %}"
@@ -11,7 +11,7 @@
   data-ai="{% translate 'AI-genererad' %}"
   data-automatic="{% translate 'Automatiskt svar' %}"
   data-until="{% translate 'Fram till' %}">
-  <summary><h2>{% translate "Fråga om mätvärden" %}</h2></summary>
+  <summary>{% include "monitoring/icon.html" with icon="spark" only %} <h2>{% translate "Fråga om mätvärden" %}</h2></summary>
   <p id="measurement-chat-note" class="mt-3 text-muted">
     {% translate "Chatten läser och förklarar simulerade mätdata utan att ändra dem. Svaren är inte badråd." %}
   </p>
