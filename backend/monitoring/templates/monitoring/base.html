@@ -65,7 +65,7 @@
       <a href="{% url 'history' %}"{% if request.resolver_match.url_name == 'history' %} aria-current="page"{% endif %}>{% include "monitoring/icon.html" with icon="history" only %} {% translate "Historik" %}</a>
       <a href="{% url 'message-list' %}"{% if request.resolver_match.url_name == 'message-list' %} aria-current="page"{% endif %}>{% include "monitoring/icon.html" with icon="bell" only %} {% translate "Meddelanden" %}</a>
       <a href="{% url 'report-list' %}"{% if request.resolver_match.url_name == 'report-list' or request.resolver_match.url_name == 'error-report' %} aria-current="page"{% endif %}>{% include "monitoring/icon.html" with icon="file" only %} {% translate "Rapporter" %}</a>
-      <a href="{% url 'dashboard' %}?section=assistant"{% if request.resolver_match.url_name == 'dashboard' and request.GET.section == 'assistant' %} aria-current="page"{% endif %}>{% include "monitoring/icon.html" with icon="spark" only %} {% translate "AI-assistent" %}</a>
+      <a href="{% url 'dashboard' %}?section=assistant"{% if request.resolver_match.url_name == 'dashboard' and request.GET.section == 'assistant' %} aria-current="page"{% endif %}>{% include "monitoring/icon.html" with icon="chat" only %} {% translate "AI-assistent" %}</a>
     </nav>
     <nav class="sidebar-tools" aria-label="{% translate 'Mitt konto' %}">
       {% if user.is_staff %}<a href="{% url 'admin:index' %}">{% include "monitoring/icon.html" with icon="settings" only %} {% translate "Administration" %}</a>{% endif %}

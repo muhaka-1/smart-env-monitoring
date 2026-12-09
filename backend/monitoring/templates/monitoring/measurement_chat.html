@@ -1,5 +1,12 @@
 {% load i18n %}
-<details id="measurement-chat" class="panel measurement-chat my-4"{% if expanded %} open{% endif %}
+<button id="measurement-chat-launcher" class="btn btn-primary {% if not expanded %}measurement-chat-launcher{% endif %}"
+  type="button" aria-haspopup="dialog" aria-controls="measurement-chat" aria-expanded="false"
+  title="{% translate 'Fråga om mätvärden' %}" hidden>
+  {% include "monitoring/icon.html" with icon="chat" only %}
+  <span{% if not expanded %} class="visually-hidden"{% endif %}>{% translate "Fråga om mätvärden" %}</span>
+</button>
+<noscript><p>{% translate "Aktivera JavaScript för att använda chatten." %}</p></noscript>
+<dialog id="measurement-chat" class="measurement-chat" aria-labelledby="measurement-chat-title"{% if expanded %} data-open-on-load{% endif %}
   data-loading="{% translate 'Hämtar svar…' %}"
   data-complete="{% translate 'Svaret är klart.' %}"
   data-clarify="{% translate 'Frågan behöver förtydligas.' %}"
@@ -11,14 +18,17 @@
   data-ai="{% translate 'AI-genererad' %}"
   data-automatic="{% translate 'Automatiskt svar' %}"
   data-until="{% translate 'Fram till' %}">
-  <summary>{% include "monitoring/icon.html" with icon="spark" only %} <h2>{% translate "Fråga om mätvärden" %}</h2></summary>
-  <p id="measurement-chat-note" class="mt-3 text-muted">
-    {% translate "Chatten läser och förklarar simulerade mätdata utan att ändra dem. Svaren är inte badråd." %}
-  </p>
-  <noscript><p>{% translate "Aktivera JavaScript för att använda chatten." %}</p></noscript>
-  <form action="{% url 'ai-chat' %}" method="post" hidden>
-    {% csrf_token %}
-    <fieldset class="mb-3">
+  <header class="measurement-chat-header">
+    <span class="measurement-chat-icon">{% include "monitoring/icon.html" with icon="chat" only %}</span>
+    <h2 id="measurement-chat-title">{% translate "Fråga om mätvärden" %}</h2>
+    <button class="btn btn-outline-secondary measurement-chat-close" type="button" autofocus
+      aria-label="{% translate 'Stäng chatten' %}">{% include "monitoring/icon.html" with icon="close" only %}</button>
+  </header>
+  <div class="measurement-chat-scroll" tabindex="0" role="region" aria-labelledby="measurement-chat-title">
+    <p id="measurement-chat-note" class="measurement-chat-intro">
+      {% translate "Chatten läser och förklarar simulerade mätdata utan att ändra dem. Svaren är inte badråd." %}
+    </p>
+    <fieldset class="measurement-chat-prompts">
       <legend class="form-label">{% translate "Exempelfrågor" %}</legend>
       <div class="measurement-chat-examples">
         <button type="button" class="btn btn-outline-secondary" data-example="{% translate 'Vad är senaste temperaturen vid Ohio Street Beach?' %}">{% translate "Senaste mätvärde" %}</button>
@@ -27,24 +37,39 @@
         <button type="button" class="btn btn-outline-secondary" data-example="{% translate 'Varför flaggades den senaste turbiditetsmätningen vid Ohio Street Beach?' %}">{% translate "Misstänkta sensorfel" %}</button>
       </div>
     </fieldset>
+    <div class="measurement-chat-log" role="log" aria-labelledby="measurement-chat-title"></div>
+  </div>
+  <form class="measurement-chat-composer" action="{% url 'ai-chat' %}" method="post">
+    {% csrf_token %}
+    <p class="measurement-chat-status" role="status" aria-atomic="true"></p>
     <label class="form-label" for="measurement-chat-question">{% translate "Din fråga" %}</label>
-    <textarea id="measurement-chat-question" name="question" class="form-control mb-3"
-      rows="3" maxlength="{{ chat_max_length }}" aria-describedby="measurement-chat-note" required></textarea>
-    <button class="btn btn-primary" type="submit">{% translate "Skicka fråga" %}</button>
-  </form>
-  <p class="measurement-chat-status small mb-0" role="status" aria-atomic="true"></p>
-  <article class="measurement-chat-result mt-3" aria-labelledby="measurement-chat-answer" hidden>
-    <div class="measurement-chat-result-heading">
-      <h3 id="measurement-chat-answer" class="h5 mb-0">{% translate "Svar" %}</h3>
-      <span class="badge bg-secondary" data-result="badge"></span>
+    <div class="measurement-chat-input">
+      <textarea id="measurement-chat-question" name="question" class="form-control"
+        rows="2" maxlength="{{ chat_max_length }}" aria-describedby="measurement-chat-note" required></textarea>
+      <button class="btn btn-primary measurement-chat-send" type="submit" aria-label="{% translate 'Skicka fråga' %}">
+        {% include "monitoring/icon.html" with icon="send" only %}
+      </button>
     </div>
-    <p class="small text-muted mb-2" data-result="question"></p>
-    <p class="small mb-2" data-result="period-line" hidden><strong>{% translate "Period (UTC)" %}</strong> · <span data-result="period"></span></p>
-    <div data-result="text"></div>
-    <p class="mb-0" data-result="information" hidden><a href="{{ chat_information_url }}">{% translate "Officiell information om badvatten" %}</a></p>
-    <details class="measurement-chat-sources" hidden>
-      <summary>{% translate "Källmätningar (UTC)" %} · <span data-result="count"></span></summary>
-      <ul class="mb-0" data-result="sources"></ul>
-    </details>
-  </article>
-</details>
+  </form>
+  <template class="measurement-chat-turn-template">
+    <div class="measurement-chat-turn">
+      <div class="measurement-chat-question">
+        <span class="visually-hidden">{% translate "Din fråga" %}</span>
+        <p data-result="question"></p>
+      </div>
+      <article class="measurement-chat-result" hidden>
+        <div class="measurement-chat-result-heading">
+          <h3>{% translate "Svar" %}</h3>
+          <span class="badge bg-secondary" data-result="badge"></span>
+        </div>
+        <p class="small mb-2" data-result="period-line" hidden><strong>{% translate "Period (UTC)" %}</strong> · <span data-result="period"></span></p>
+        <div data-result="text"></div>
+        <p class="mb-0 mt-2" data-result="information" hidden><a href="{{ chat_information_url }}">{% translate "Officiell information om badvatten" %}</a></p>
+        <details class="measurement-chat-sources" hidden>
+          <summary>{% translate "Källmätningar (UTC)" %} · <span data-result="count"></span></summary>
+          <ul class="mb-0" data-result="sources"></ul>
+        </details>
+      </article>
+    </div>
+  </template>
+</dialog>

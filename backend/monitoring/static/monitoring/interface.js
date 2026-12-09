@@ -36,12 +36,3 @@ document.querySelectorAll(".account-menu").forEach((menu) => {
     if (!menu.contains(event.target)) menu.open = false;
   });
 });
-
-const assistant = document.getElementById("measurement-chat");
-if (assistant) {
-  const revealAssistant = () => {
-    if (window.location.hash === "#measurement-chat") assistant.open = true;
-  };
-  window.addEventListener("hashchange", revealAssistant);
-  revealAssistant();
-}

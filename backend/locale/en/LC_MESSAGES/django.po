@@ -1017,6 +1017,9 @@ msgstr "Up to"
 msgid "Fråga om mätvärden"
 msgstr "Ask about measurements"
 
+msgid "Stäng chatten"
+msgstr "Close chat"
+
 msgid "Chatten läser och förklarar simulerade mätdata utan att ändra dem. Svaren är inte badråd."
 msgstr "The chat reads and explains simulated measurements without changing them. Its answers are not swimming advice."
 

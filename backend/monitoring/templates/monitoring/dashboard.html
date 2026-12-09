@@ -4,6 +4,8 @@
 {% block extra_head %}{% if not user.is_authenticated %}
 <link href="{% static 'monitoring/vendor/leaflet/leaflet.css' %}" rel="stylesheet">
 <link href="{% static 'monitoring/station-map.css' %}" rel="stylesheet">
+{% else %}
+<link href="{% static 'monitoring/measurement-chat.css' %}" rel="stylesheet">
 {% endif %}{% endblock %}
 {% block content %}
 {% if user.is_authenticated and request.GET.section == 'assistant' %}

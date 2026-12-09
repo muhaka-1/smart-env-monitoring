@@ -17,11 +17,16 @@ class Element {
     this.classList = { toggle: () => {} };
   }
   querySelector(selector) { return this.selectors[selector]; }
+  querySelectorAll() { return []; }
+  get childElementCount() { return this.children.length; }
+  hasAttribute(name) { return this.attributes.has(name); }
   setAttribute(name, value) { this.attributes.set(name, value); }
   removeAttribute(name) { this.attributes.delete(name); }
   addEventListener(event, handler) { this.handlers.set(event, handler); }
   replaceChildren(...children) { this.children = children; }
-  append(child) { this.children.push(child); }
+  append(child) { this.children.push(child); child.parent = this; }
+  remove() { this.parent.children = this.parent.children.filter(child => child !== this); }
+  focus() { this.focused = true; }
   set innerHTML(_) { throw Error("Chat content must be rendered as text"); }
   set outerHTML(_) { throw Error("Chat content must be rendered as text"); }
   insertAdjacentHTML() { throw Error("Chat content must be rendered as text"); }
@@ -29,36 +34,62 @@ class Element {
 
 function setup(fetch) {
   const keys = ["badge", "question", "text", "period", "period-line", "information", "sources", "count"];
-  const fields = Object.fromEntries(keys.map(key => [key, new Element()]));
-  fields.information.selectors.a = { href: infoUrl };
-  const result = new Element(Object.fromEntries(keys.map(key => [`[data-result="${key}"]`, fields[key]])));
-  result.hidden = true;
+  let latest;
+  function makeTurn() {
+    const fields = Object.fromEntries(keys.map(key => [key, new Element()]));
+    fields.information.selectors.a = { href: infoUrl };
+    const sources = new Element();
+    const result = new Element({
+      ...Object.fromEntries(keys.map(key => [`[data-result="${key}"]`, fields[key]])),
+      ".measurement-chat-sources": sources,
+    });
+    result.hidden = true;
+    const turn = new Element({ '[data-result="question"]': fields.question, ".measurement-chat-result": result });
+    latest = { fields, result, sources };
+    return turn;
+  }
   const status = new Element();
-  const sources = new Element();
+  const launcher = new Element();
+  const close = new Element();
+  const log = new Element();
+  const scroll = { scrollHeight: 160, scrollTop: 0, clientHeight: 100 };
+  const template = { content: { firstElementChild: { cloneNode: makeTurn } } };
   const button = new Element();
-  const question = { value: "  senaste temperaturen  " };
+  const question = new Element();
+  question.value = "  senaste temperaturen  ";
   const form = new Element({ 'button[type="submit"]': button });
   form.action = "http://localhost/api/ai/chat/";
   form.elements = {
     namedItem(name) { return { question, csrfmiddlewaretoken: { value: "test-token" } }[name]; },
   };
-  form.querySelectorAll = () => [];
   const panel = new Element({
-    form, '[role="status"]': status, ".measurement-chat-result": result, ".measurement-chat-sources": sources,
+    form, '[role="status"]': status, ".measurement-chat-close": close,
+    ".measurement-chat-scroll": scroll, ".measurement-chat-log": log, ".measurement-chat-turn-template": template,
   });
+  panel.open = false;
+  panel.showModal = () => { panel.open = true; };
+  panel.close = () => { panel.open = false; panel.handlers.get("close")(); };
   panel.dataset = Object.fromEntries(
     ["loading", "complete", "clarify", "unavailable", "stale", "error", "accessError", "empty", "ai", "automatic", "until"]
       .map(key => [key, key]),
   );
   const document = {
     documentElement: { lang: "sv" },
-    getElementById: () => panel,
+    getElementById: (id) => id === "measurement-chat" ? panel : launcher,
     createElement: () => new Element(),
   };
-  vm.runInNewContext(script, { document, fetch, Intl });
+  vm.runInNewContext(script, { document, fetch, Intl, window: { location: { hash: "" }, addEventListener() {} } });
   return {
-    question, button, status, result, fields, sources,
-    submit() { return form.handlers.get("submit")({ preventDefault() {} }); },
+    question, button, status, launcher, panel, log,
+    get result() { return latest.result; },
+    get fields() { return latest.fields; },
+    get sources() { return latest.sources; },
+    open() { launcher.handlers.get("click")(); },
+    close() { close.handlers.get("click")(); },
+    submit(value = question.value) {
+      question.value = value;
+      return form.handlers.get("submit")({ preventDefault() {} });
+    },
   };
 }
 
@@ -81,6 +112,7 @@ test("sends one CSRF-protected question and renders untrusted content as text", 
   const first = chat.submit();
   assert.equal(chat.status.textContent, "loading");
   assert.equal(chat.button.attributes.get("aria-disabled"), "true");
+  assert.equal(chat.log.childElementCount, 1);
   await chat.submit();
   assert.equal(calls.length, 1);
   assert.equal(calls[0].url, "http://localhost/api/ai/chat/");
@@ -101,6 +133,7 @@ test("sends one CSRF-protected question and renders untrusted content as text", 
   assert.equal(chat.fields["period-line"].hidden, false);
   assert.match(chat.fields.period.textContent, / – /);
   assert.equal(chat.button.attributes.has("aria-disabled"), false);
+  assert.equal(chat.question.value, "");
 });
 
 test("shows usable states and recovers after access and network failures", async () => {
@@ -113,9 +146,11 @@ test("shows usable states and recovers after access and network failures", async
   assert.equal(chat.fields.badge.textContent, "automatic");
   assert.equal(chat.status.textContent, "stale");
   response = { status: 403, ok: false };
-  await chat.submit();
+  await chat.submit("second question");
   assert.equal(chat.status.textContent, "accessError");
   assert.equal(chat.result.hidden, true);
+  assert.equal(chat.log.childElementCount, 1);
+  assert.equal(chat.question.value, "second question");
   response = new Error("offline");
   await chat.submit();
   assert.equal(chat.status.textContent, "error");
@@ -123,11 +158,11 @@ test("shows usable states and recovers after access and network failures", async
   await chat.submit();
   assert.equal(chat.status.textContent, "clarify");
   response = answer({ status: "no_data" });
-  await chat.submit();
+  await chat.submit("third question");
   assert.equal(chat.status.textContent, "unavailable");
   assert.equal(chat.sources.hidden, true);
   response = answer();
-  await chat.submit();
+  await chat.submit("fourth question");
   assert.equal(chat.status.textContent, "complete");
   assert.equal(chat.result.hidden, false);
 });
@@ -138,7 +173,26 @@ test("only shows the fixed official link for bathing information", async () => {
   await chat.submit();
   assert.equal(chat.fields.information.hidden, true);
   response = answer({ status: "bathing_information", information_url: infoUrl });
-  await chat.submit();
+  await chat.submit("where can I find official information?");
   assert.equal(chat.fields.information.hidden, false);
   assert.equal(chat.fields.information.selectors.a.href, infoUrl);
+});
+
+test("keeps earlier turns when the chat closes and reopens", async () => {
+  const chat = setup(async () => answer());
+  chat.open();
+  assert.equal(chat.panel.open, true);
+  assert.equal(chat.launcher.attributes.get("aria-expanded"), "true");
+  await chat.submit("first question");
+  const firstTurn = chat.log.children[0];
+  chat.close();
+  assert.equal(chat.panel.open, false);
+  assert.equal(chat.launcher.attributes.get("aria-expanded"), "false");
+  assert.equal(chat.launcher.focused, true);
+  chat.open();
+  await chat.submit("second question");
+  assert.equal(chat.log.childElementCount, 2);
+  assert.equal(chat.log.children[0], firstTurn);
+  assert.equal(firstTurn.querySelector('[data-result="question"]').textContent, "first question");
+  assert.equal(chat.fields.question.textContent, "second question");
 });

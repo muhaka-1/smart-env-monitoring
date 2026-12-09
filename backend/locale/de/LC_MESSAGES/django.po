@@ -1017,6 +1017,9 @@ msgstr "Bis"
 msgid "Fråga om mätvärden"
 msgstr "Fragen zu Messwerten"
 
+msgid "Stäng chatten"
+msgstr "Chat schließen"
+
 msgid "Chatten läser och förklarar simulerade mätdata utan att ändra dem. Svaren är inte badråd."
 msgstr "Der Chat liest und erklärt simulierte Messdaten, ohne sie zu ändern. Seine Antworten sind keine Badeempfehlung."
 

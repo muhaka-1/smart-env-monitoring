@@ -55,7 +55,8 @@ class InterfaceTests(TestCase):
         self.client.force_login(self.reader)
         response = self.client.get(url, HTTP_ACCEPT_LANGUAGE="en")
         self.assertContains(response, "<h1>AI assistant</h1>")
-        self.assertContains(response, 'class="panel measurement-chat my-4" open')
+        self.assertContains(response, '<dialog id="measurement-chat"')
+        self.assertContains(response, "data-open-on-load")
         self.assertContains(response, f'action="{reverse("ai-chat")}" method="post"')
         self.assertNotContains(response, "station-map.js")
 
@@ -64,6 +65,7 @@ class InterfaceTests(TestCase):
         url = reverse("dashboard")
         guest = self.client.get(url)
         self.assertNotContains(guest, 'id="measurement-chat"')
+        self.assertNotContains(guest, 'id="measurement-chat-launcher"')
         self.assertNotContains(guest, "measurement_chat.js")
 
         self.client.force_login(self.reader)
@@ -74,7 +76,9 @@ class InterfaceTests(TestCase):
         ):
             with self.subTest(language=language):
                 response = self.client.get(url, HTTP_ACCEPT_LANGUAGE=language)
-                self.assertContains(response, 'id="measurement-chat"')
+                self.assertContains(response, '<dialog id="measurement-chat"')
+                self.assertContains(response, 'aria-haspopup="dialog" aria-controls="measurement-chat"')
+                self.assertNotContains(response, "data-open-on-load")
                 self.assertContains(response, heading)
                 self.assertContains(response, f'action="{reverse("ai-chat")}" method="post"')
                 self.assertContains(response, "measurement_chat.js")
