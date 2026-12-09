@@ -3,20 +3,17 @@
 {% block title %}{% translate "Felrapport" %}{% endblock %}
 {% block content %}
 
-  <div class="page-heading"><div><p class="eyebrow">{% translate "DINA AVVIKELSER" %}</p><h1>{% translate "Felrapport" %}</h1></div></div>
+  <div class="page-heading"><div><p class="eyebrow">{% translate "DINA AVVIKELSER" %}</p><h1>{% translate "Felrapport" %}</h1></div><a class="btn btn-outline-secondary" href="{% url 'report-list' %}">{% translate "Alla rapporter" %}</a></div>
   <p class="alert alert-info">{% translate "Rapporten visar dina sparade projektavvikelser, inte en myndighetsbedömning av badvattenkvalitet." %}</p>
-  <div class="d-flex flex-wrap gap-2 mb-3">
-    <a class="btn btn-outline-primary" href="{% url 'dashboard' %}">{% translate "Till dashboarden" %}</a>
-    <a class="btn btn-outline-secondary" href="{% url 'message-list' %}">{% translate "Meddelanden" %}</a>
-  </div>
-  <form method="get" class="card card-body mb-3" novalidate>
-    <div class="row g-3">
+  <form method="get" class="panel mb-3" novalidate>
+    <h2>{% translate "Filtrera avvikelser" %}</h2>
+    <div class="form-grid my-3">
       {% for field in form %}
       {% if field.is_hidden %}
       {{ field }}
       {% for error in field.errors %}<p class="text-danger" role="alert">{{ error }}</p>{% endfor %}
       {% else %}
-      <div class="col-lg-4">
+      <div>
         <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
         {{ field }}
         {% for error in field.errors %}<p class="text-danger mb-0" role="alert">{{ error }}</p>{% endfor %}
@@ -31,31 +28,47 @@
   </form>
   {% if filters %}
   <p class="text-break">{% blocktranslate with sensor=filters.sensor_id|default:_('Alla sensorer') start=start_text end=end_text %}Sensor: {{ sensor }}. Tidsintervall (UTC): {{ start }} – {{ end }}.{% endblocktranslate %}</p>
-  <div class="report-results-toolbar panel mb-3">
+  <section class="panel mb-3" aria-labelledby="report-results-title">
+  <div class="report-results-toolbar mb-3">
     <div>
-      <h2 class="h5 mb-1">{% translate "Resultat" %}</h2>
+      <h2 class="h5 mb-1" id="report-results-title">{% translate "Resultat" %}</h2>
       <p class="mb-1">{% blocktranslate count count=total %}Totalt {{ count }} händelse.{% plural %}Totalt {{ count }} händelser.{% endblocktranslate %}</p>
       <p class="small text-muted mb-0">{% blocktranslate with created=generated_at %}Rapport skapad (UTC): {{ created }}.{% endblocktranslate %}</p>
     </div>
     <div class="report-results-export">
-      <a class="btn btn-success" href="{{ pdf_url }}" aria-describedby="report-pdf-description">{% translate "Ladda ned PDF" %}</a>
+      <a class="btn btn-outline-secondary" href="{{ pdf_url }}" aria-describedby="report-pdf-description">{% include "monitoring/icon.html" with icon="download" only %} {% translate "Ladda ned PDF" %}</a>
       <p id="report-pdf-description" class="small text-muted mt-2 mb-0">{% translate "PDF innehåller alla händelser som matchar filtret." %}</p>
     </div>
   </div>
+  {% if page_obj.object_list %}
+  <div class="table-scroll" role="region" aria-labelledby="report-results-title" tabindex="0">
+  <table class="data-table">
+    <thead><tr>
+      <th scope="col">{% translate "Sensor" %}</th>
+      <th scope="col">{% translate "Mätstorhet" %}</th>
+      <th scope="col">{% translate "Tid (UTC)" %}</th>
+      <th scope="col">{% translate "Värde" %}</th>
+      <th scope="col">{% translate "Gränsvärde vid mätningen" %}</th>
+      <th scope="col">{% translate "Status" %}</th>
+    </tr></thead>
+    <tbody>
   {% for alert in page_obj %}
-  <article class="panel mb-3 text-break" aria-labelledby="alert-{{ alert.pk }}">
-    <h2 class="h4" id="alert-{{ alert.pk }}">{{ alert.sensor_id }}</h2>
-    <dl class="record-details">
-      <div><dt>{% translate "Mätstorhet" %}</dt><dd>{{ alert.get_metric_display }}</dd></div>
-      <div><dt>{% translate "Tid (UTC)" %}</dt><dd>{% timezone "UTC" %}{{ alert.timestamp|date:"Y-m-d H:i:s" }}{% endtimezone %}</dd></div>
-      <div><dt>{% translate "Värde" %}</dt><dd>{{ alert.value }} {{ alert.unit }}</dd></div>
-      <div><dt>{% translate "Gränsvärde vid mätningen" %}</dt><dd>{{ alert.threshold }} {{ alert.unit }}</dd></div>
-      <div><dt>{% translate "Status" %}</dt><dd>{{ alert.get_status_display }}</dd></div>
-    </dl>
-  </article>
-  {% empty %}
-  <p role="status">{% translate "Inga sparade avvikelser finns för valt filter." %}</p>
+      <tr>
+        <th scope="row" class="text-break">{{ alert.sensor_id }}</th>
+        <td>{{ alert.get_metric_display }}</td>
+        <td>{% timezone "UTC" %}{{ alert.timestamp|date:"Y-m-d H:i:s" }}{% endtimezone %}</td>
+        <td class="reading-value">{{ alert.value }} {{ alert.unit }}</td>
+        <td>{{ alert.threshold }} {{ alert.unit }}</td>
+        <td><span class="reading-status" data-state="anomaly">{{ alert.get_status_display }}</span></td>
+      </tr>
   {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}
+  <p class="empty-state" role="status">{% translate "Inga sparade avvikelser finns för valt filter." %}</p>
+  {% endif %}
+  </section>
   {% if page_obj.has_other_pages %}
   <nav class="d-flex flex-wrap align-items-center gap-3" aria-label="{% translate 'Rapportsidor' %}">
     {% if page_obj.has_previous %}<a class="btn btn-outline-primary" href="?{{ filter_query }}&amp;page={{ page_obj.previous_page_number }}">{% translate "Föregående" %}</a>{% endif %}

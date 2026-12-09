@@ -1017,6 +1017,9 @@ msgstr "Up to"
 msgid "Fråga om mätvärden"
 msgstr "Ask about measurements"
 
+msgid "Stäng chatten"
+msgstr "Close chat"
+
 msgid "Chatten läser och förklarar simulerade mätdata utan att ändra dem. Svaren är inte badråd."
 msgstr "The chat reads and explains simulated measurements without changing them. Its answers are not swimming advice."
 
@@ -1106,3 +1109,84 @@ msgstr "Your username is %(username)s."
 
 msgid "Länken gäller i 72 timmar och kan användas en gång."
 msgstr "The link is valid for 72 hours and can be used once."
+
+msgid "Mätplatser"
+msgstr "Monitoring sites"
+
+msgid "AI-assistent"
+msgstr "AI assistant"
+
+msgid "Inom projektgräns"
+msgstr "Within project limits"
+
+msgid "Mätvärde saknas"
+msgstr "No reading"
+
+msgid "Vattentemperatur"
+msgstr "Water temperature"
+
+msgid "Inga mätplatser matchar filtret."
+msgstr "No monitoring sites match the filter."
+
+msgid "Karta över mätplatser"
+msgstr "Map of monitoring sites"
+
+msgid "Sök mätplats"
+msgstr "Search monitoring sites"
+
+msgid "Sök mätplats…"
+msgstr "Search monitoring sites…"
+
+msgid "Sökförslag"
+msgstr "Search suggestions"
+
+msgid "Filtrera efter status"
+msgstr "Filter by status"
+
+msgid "Alla statusar"
+msgstr "All statuses"
+
+msgid "Zooma in"
+msgstr "Zoom in"
+
+msgid "Zooma ut"
+msgstr "Zoom out"
+
+msgid "Återställ kartan"
+msgstr "Reset map view"
+
+msgid "Kartbakgrunden kan inte visas. Mätplatserna finns i listan."
+msgstr "The map background could not load. The monitoring sites are still available in the list."
+
+msgid "Följ vattentemperatur och turbiditet vid tre mätplatser längs Michigansjön."
+msgstr "Follow water temperature and turbidity at three monitoring sites along Lake Michigan."
+
+msgid "Läget i mätområdet"
+msgstr "Monitoring area overview"
+
+msgid "Fördjupa dig i mätningarna"
+msgstr "Explore the readings"
+
+msgid "Öppna arbetsytan"
+msgstr "Open workspace"
+
+msgid "Filtrera mätningar"
+msgstr "Filter measurements"
+
+msgid "Mätplats"
+msgstr "Monitoring site"
+
+msgid "Mätvärden i tabell"
+msgstr "Readings table"
+
+msgid "Inkorg"
+msgstr "Inbox"
+
+msgid "Alla rapporter"
+msgstr "All reports"
+
+msgid "Filtrera avvikelser"
+msgstr "Filter anomalies"
+
+msgid "CSV-fil"
+msgstr "CSV file"
