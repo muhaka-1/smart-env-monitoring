@@ -4,6 +4,7 @@ from smtplib import SMTPException
 from unittest.mock import ANY, patch
 
 from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Permission
 from django.core import mail
 from django.core.exceptions import ValidationError
 from django.test import Client, TestCase, override_settings
@@ -26,13 +27,13 @@ class InvitationTests(TestCase):
     def setUpTestData(cls):
         cls.admin = User.objects.create_superuser("admin", "admin@example.test", PASSWORD)
 
-    def create_invited_user(self):
+    def create_invited_user(self, **fields):
         self.client.force_login(self.admin)
         with self.captureOnCommitCallbacks(execute=True):
             response = self.client.post(reverse("admin:auth_user_add"), {
                 "username": "invited", "email": "invited@example.test", "_save": "Spara",
                 # Servern måste ignorera försök att kringgå inbjudan.
-                "is_active": "on", "is_superuser": "on", "password1": PASSWORD,
+                "is_active": "on", "is_superuser": "on", "password1": PASSWORD, **fields,
             })
         self.assertEqual(response.status_code, 302)
         self.client.logout()
@@ -70,6 +71,47 @@ class InvitationTests(TestCase):
             self.assertIn(self.client.post(url, {"username": "intruder"}).status_code, (302, 403))
         self.assertFalse(User.objects.filter(username="intruder").exists())
 
+    def test_admin_can_invite_an_administrator_who_must_activate_first(self):
+        self.client.force_login(self.admin)
+        page = self.client.get(reverse("admin:auth_user_add"))
+        self.assertContains(page, "Lägg till konto")
+        self.assertContains(page, "Skicka inbjudan")
+        self.assertContains(page, '<option value="administrator">Administratör</option>', html=True)
+        self.assertContains(self.client.get(reverse("admin:auth_user_changelist")), "Lägg till konto")
+
+        user = self.create_invited_user(role="administrator")
+        self.assertFalse(user.is_active)
+        self.assertFalse(user.has_usable_password())
+        self.assertFalse(self.client.login(username=user.username, password=PASSWORD))
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(mail.outbox[0].to, [user.email])
+
+        link = self.link()
+        self.assertRedirects(self.activate(link), reverse("invitation_complete"))
+        self.assertContains(self.client.get(link), "har redan använts")
+        user.refresh_from_db()
+        self.assertTrue(user.is_staff)
+        self.assertTrue(user.is_superuser)
+        self.assertTrue(self.client.login(username=user.username, password=PASSWORD))
+        self.assertEqual(self.client.get(reverse("admin:index")).status_code, 200)
+
+    def test_delegated_staff_can_invite_users_only(self):
+        staff = User.objects.create_user("staff", is_staff=True)
+        staff.user_permissions.add(*Permission.objects.filter(codename__in=("add_user", "change_user")))
+        self.client.force_login(staff)
+        url = reverse("admin:auth_user_add")
+        self.assertNotContains(self.client.get(url), 'name="role"')
+        with self.captureOnCommitCallbacks(execute=True):
+            response = self.client.post(url, {
+                "username": "invited", "email": "invited@example.test", "role": "administrator",
+            })
+        self.assertEqual(response.status_code, 302)
+        user = User.objects.get(username="invited")
+        self.assertFalse(user.is_staff)
+        self.assertFalse(user.is_superuser)
+        self.assertFalse(user.is_active)
+        self.assertEqual(mail.outbox[0].to, [user.email])
+
     def test_email_is_required_valid_and_not_already_used(self):
         self.client.force_login(self.admin)
         for email in ("", "bad", "ADMIN@EXAMPLE.TEST"):
@@ -87,6 +129,24 @@ class InvitationTests(TestCase):
         self.assertTrue(user.check_password(PASSWORD))
         self.assertNotIn("_auth_user_id", self.client.session)
         self.assertTrue(self.client.login(username=user.username, password=PASSWORD))
+
+    def test_activation_clears_the_previous_login_and_prefills_the_new_account(self):
+        user = self.create_invited_user()
+        self.client.force_login(self.admin)
+        other_browser = Client()
+        other_browser.force_login(self.admin)
+
+        self.assertRedirects(self.activate(self.link()), reverse("invitation_complete"))
+        self.assertNotIn("_auth_user_id", self.client.session)
+        self.assertEqual(other_browser.get(reverse("admin:index")).status_code, 200)
+        self.assertContains(self.client.get(reverse("invitation_complete")), "Ditt användarnamn är invited.")
+        self.assertContains(self.client.get(reverse("login")), 'name="username" value="invited"')
+        self.assertNotContains(self.client.get(reverse("login")), 'name="username" value="invited"')
+
+        self.assertRedirects(self.client.post(reverse("login"), {
+            "username": user.username, "password": PASSWORD,
+        }), reverse("dashboard"))
+        self.assertEqual(self.client.session["_auth_user_id"], str(user.pk))
 
     def test_used_link_and_already_open_form_cannot_change_password_again(self):
         user = self.create_invited_user()

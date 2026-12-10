@@ -1,17 +1,19 @@
 # Administratörsskapade konton och inbjudningar (#64)
 
-Konton skapas i Django admin, inte via publik registrering. Befintliga konton och
-lösenordsåterställningen från #63 behåller sitt tidigare beteende.
+Administratörer kan skapa konton och skicka inbjudningar via Django admin.
+Användare kan också [registrera sig själva](registration.md) från inloggningssidan.
 
 ## Administratör
 
 1. Logga in på `/admin/` med behörighet att lägga till och ändra användare.
-2. Under Användare, välj Lägg till och ange ett unikt användarnamn och en giltig
-   e-postadress som inte redan används av ett konto.
-3. Spara. Kontot skapas inaktivt med ett oanvändbart lösenord. Efter att
+2. Under **Användare**, välj **Lägg till konto**. Ange ett unikt användarnamn
+   och en e-postadress som inte redan används. En superanvändare kan också
+   välja rollen **Användare** eller **Administratör**.
+3. Välj **Skicka inbjudan**. Kontot skapas inaktivt med ett oanvändbart lösenord. Efter att
    databastransaktionen har sparats skickas inbjudan via `send_platform_email` och
    den befintliga mallen `monitoring/emails/invitation.txt`. Mejlet innehåller även
-   användarnamnet som mottagaren ska logga in med.
+   användarnamnet som mottagaren ska logga in med. Mottagaren får tillgång till
+   den valda rollen först när länken har använts och ett lösenord har valts.
 4. Vid leveransfel visas ett felmeddelande. Kontot finns kvar inaktivt. Markera
    användaren i listan och välj **Skicka ny inbjudan** för att försöka igen.
 
@@ -55,7 +57,9 @@ Länken kan användas först när utskicket har bekräftats (`sent_at` är satt)
   också den gamla länken; skicka då en ny inbjudan.
 - Vid giltig POST förbrukas länken och ett hashat lösenord sparas tillsammans med
   `is_active=True` i samma transaktion. En villkorad uppdatering hindrar att två
-  inskick förbrukar samma länk. Användaren loggas inte in automatiskt.
+  inskick förbrukar samma länk. Bekräftelsen visar det aktiverade användarnamnet
+  och förifyller det på inloggningssidan. En tidigare inloggning i samma
+  webbläsare avslutas när kontot har aktiverats.
 - Ogiltiga, utgångna och använda länkar visar ett begripligt meddelande som
   hänvisar till administratören. Ett inaktivt konto utan lösenord kan inte kringgå
   inbjudan via glömt-lösenord-flödet.

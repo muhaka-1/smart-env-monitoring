@@ -9,6 +9,7 @@ from unittest.mock import patch
 from django.core import mail
 from django.core.exceptions import ImproperlyConfigured, ValidationError
 from django.test import SimpleTestCase, override_settings
+from django.utils import translation
 from dotenv import load_dotenv
 
 from monitoring.emails import EmailDeliveryError, send_platform_email
@@ -109,6 +110,9 @@ class EmailConfigurationTests(SimpleTestCase):
     PLATFORM_BASE_URL="https://monitor.example.test",
 )
 class PlatformEmailTests(SimpleTestCase):
+    def setUp(self):
+        self.enterContext(translation.override("sv"))
+
     def test_invitation_recipient_subject_content_and_link(self):
         send_platform_email("user@example.test", "invitation", action_path="/activate/test-token/")
         self.assertEqual(len(mail.outbox), 1)

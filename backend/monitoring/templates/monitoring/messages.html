@@ -5,10 +5,13 @@
 
 <div class="page-heading"><div><p class="eyebrow">{% translate "DINA AVVIKELSER" %}</p><h1>{% translate "Meddelanden" %}</h1></div></div>
 <p class="alert alert-info">{% translate "Avvikelser enligt projektets gränser. Detta är inte en myndighetsbedömning av badvattenkvalitet." %}</p>
-<p><a href="{% url 'dashboard' %}" class="btn btn-outline-primary">{% translate "Till dashboarden" %}</a></p>
-<p><a href="{% url 'error-report' %}" class="btn btn-outline-primary">{% translate "Felrapport" %}</a></p>
+<section class="panel" aria-labelledby="message-list-title">
+<div class="section-heading mt-0">
+  <h2 id="message-list-title">{% include "monitoring/icon.html" with icon="bell" only %} {% translate "Inkorg" %}</h2>
+  <a href="{% url 'error-report' %}" class="btn btn-outline-secondary">{% translate "Felrapport" %}</a>
+</div>
 {% for message in notifications %}
-<article class="panel mb-3 text-break" aria-labelledby="message-{{ message.pk }}">
+<article class="message-record text-break" aria-labelledby="message-{{ message.pk }}">
   <h2 class="h4" id="message-{{ message.pk }}">{% blocktranslate with sensor=message.alert.sensor_id %}Avvikelse: {{ sensor }}{% endblocktranslate %}</h2>
   <dl class="record-details">
     <div><dt>{% translate "Mätstorhet" %}</dt><dd>{{ message.alert.get_metric_display }}</dd></div>
@@ -21,8 +24,9 @@
   {% if message.delivery_error %}<p>{{ message.get_delivery_error_display }}</p>{% endif %}
 </article>
 {% empty %}
-<p>{% translate "Du har inga sparade meddelanden." %}</p>
+<p class="empty-state">{% translate "Du har inga sparade meddelanden." %}</p>
 {% endfor %}
+</section>
 {% if is_paginated %}
 <nav class="d-flex flex-wrap gap-3 align-items-center" aria-label="{% translate 'Meddelandesidor' %}">
   {% if page_obj.has_previous %}<a class="btn btn-outline-primary" href="?page={{ page_obj.previous_page_number }}">{% translate "Föregående" %}</a>{% endif %}

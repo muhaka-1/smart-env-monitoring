@@ -16,6 +16,7 @@ log = logging.getLogger(__name__)
 
 _TEMPLATES = {
     "invitation": (gettext_noop("Din inbjudan till Smart Environmental Monitoring"), "monitoring/emails/invitation.txt"),
+    "registration": (gettext_noop("Aktivera ditt konto"), "monitoring/emails/registration.txt"),
     "password_reset": (gettext_noop("Återställ ditt lösenord"), "monitoring/emails/password_reset.txt"),
     "data_alert": (gettext_noop("Datavarning från Smart Environmental Monitoring"), "monitoring/emails/data_alert.txt"),
 }
@@ -26,7 +27,7 @@ class EmailDeliveryError(RuntimeError):
     """Leveransen misslyckades; innehåller inga detaljer från SMTP-servern."""
 
 
-def _platform_url(action_path: str) -> str:
+def platform_base_url() -> str:
     base = settings.PLATFORM_BASE_URL.rstrip("/")
     try:
         URLValidator(schemes=["http", "https"])(base)
@@ -35,13 +36,17 @@ def _platform_url(action_path: str) -> str:
             raise ValueError
     except (ValidationError, ValueError):
         raise ImproperlyConfigured("PLATFORM_BASE_URL måste vara en HTTP(S)-adress utan inloggning, query eller fragment.") from None
+    return base
+
+
+def _platform_url(action_path: str) -> str:
     if (
         not action_path.startswith("/")
         or not url_has_allowed_host_and_scheme(action_path, allowed_hosts=set())
         or any(char.isspace() or ord(char) < 32 for char in action_path)
     ):
         raise ValueError("action_path måste vara en lokal URL-sökväg utan blanksteg.")
-    return base + action_path
+    return platform_base_url() + action_path
 
 
 def send_platform_email(
