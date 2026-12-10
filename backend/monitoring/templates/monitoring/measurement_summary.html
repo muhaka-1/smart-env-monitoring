@@ -1,0 +1,18 @@
+{% load i18n %}
+<section id="ai-status" class="measurement-summary{% if user.is_authenticated %} panel{% endif %}" aria-labelledby="ai-status-heading"
+  data-summary-url="{% url 'ai-summary' %}" {% if user.is_authenticated %}data-assessments-url="{% url 'ai-assessments' %}"{% endif %}
+  data-label-ai="{% translate 'AI-genererad' %}" data-label-auto="{% translate 'Automatisk sammanfattning' %}"
+  data-label-generated="{% translate 'Skapad' %}" data-label-error="{% translate 'Sammanfattningen kunde inte hämtas.' %}"
+  data-label-ai-note="{% translate 'AI-text kan innehålla fel. Kontrollera mot mätvärdena nedan; statusen är projektens gränsregel och inte ett badråd.' %}"
+  data-label-quality="{% translate 'Datakvalitet' %}" data-label-no-flags="{% translate 'Inga misstänkta sensorfel eller statistiska avvikelser.' %}">
+  <div class="section-heading mt-0 mb-2">
+    <h2 id="ai-status-heading">{% translate "Läget just nu" %}</h2>
+    <span id="ai-status-badge" class="badge bg-secondary">…</span>
+  </div>
+  <div id="ai-status-text" class="mb-1" role="status">{% translate "Laddar…" %}</div>
+  <p id="ai-status-meta" class="small text-muted mb-0"></p>
+  {% if user.is_authenticated %}
+  <h3 class="h6 mt-3">{% translate "Datakvalitet" %}</h3>
+  <ul id="ai-quality-list" class="small mb-0"></ul>
+  {% endif %}
+</section>

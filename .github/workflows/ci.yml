@@ -44,3 +44,6 @@ jobs:
 
       - name: Chattgränssnittstester
         run: node --test backend/monitoring/tests/measurement_chat.test.cjs
+
+      - name: Karttester
+        run: node --test backend/monitoring/tests/station_map.test.cjs

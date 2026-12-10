@@ -3,13 +3,15 @@ import secrets
 from django import forms
 from django.contrib import admin, messages
 from django.contrib.auth import get_user_model
-from django.contrib.auth.admin import UserAdmin
+from django.contrib.auth.admin import GroupAdmin, UserAdmin
+from django.contrib.auth.forms import UserChangeForm
+from django.contrib.auth.models import Group
 from django.core.exceptions import ImproperlyConfigured, PermissionDenied, ValidationError
 from django.db import IntegrityError, transaction
 from django.db.models import F
 from django.template.response import TemplateResponse
-from django.utils.translation import gettext_lazy as _
 from django.urls import path
+from django.utils.translation import gettext_lazy as _, pgettext_lazy
 
 from . import account_import
 from .emails import EmailDeliveryError
@@ -43,6 +45,15 @@ User = get_user_model()
 
 class InvitedUserForm(forms.ModelForm):
     email = forms.EmailField(label=_("E-postadress"), required=True)
+    role = forms.ChoiceField(
+        label=_("Roll"),
+        choices=(
+            ("user", pgettext_lazy("account role", "Användare")),
+            ("administrator", _("Administratör")),
+        ),
+        initial="user",
+        required=False,
+    )
 
     class Meta:
         model = User
@@ -63,23 +74,65 @@ class InvitedUserForm(forms.ModelForm):
         return user
 
 
+class AccountChangeForm(UserChangeForm):
+    def clean(self):
+        data = super().clean()
+        if data.get("is_superuser"):
+            data["is_staff"] = True
+        return data
+
+
+admin.site.unregister(Group)
+
+
+@admin.register(Group)
+class AccountGroupAdmin(GroupAdmin):
+    def has_add_permission(self, request):
+        return request.user.is_superuser and super().has_add_permission(request)
+
+    def has_change_permission(self, request, obj=None):
+        return request.user.is_superuser and super().has_change_permission(request, obj)
+
+    def has_delete_permission(self, request, obj=None):
+        return request.user.is_superuser and super().has_delete_permission(request, obj)
+
+
 admin.site.unregister(User)
 
 
 @admin.register(User)
 class InvitedUserAdmin(UserAdmin):
+    form = AccountChangeForm
     add_form = InvitedUserForm
-    add_fieldsets = ((None, {"fields": ("username", "email")}),)
+    add_form_template = "admin/auth/user/invite_account.html"
+    add_fieldsets = ((None, {"fields": ("username", "email", "role")}),)
     actions = ("resend_invitations",)
-    list_display = (*UserAdmin.list_display, "invitation")
+    list_display = ("username", "email", "first_name", "last_name", "account_role", "invitation")
+    IMPORT_SESSION_KEY = "account_import_csv"
+
+    def get_fieldsets(self, request, obj=None):
+        if obj is None and not request.user.is_superuser:
+            return ((None, {"fields": ("username", "email")}),)
+        return super().get_fieldsets(request, obj)
+
+    def add_view(self, request, form_url="", extra_context=None):
+        context = {**(extra_context or {}), "title": _("Lägg till konto")}
+        return super().add_view(request, form_url, context)
 
     def get_queryset(self, request):
         return super().get_queryset(request).select_related("accountinvitation")
 
+    @admin.display(description=_("Roll"))
+    def account_role(self, user):
+        if user.is_staff and user.is_superuser:
+            return _("Administratör")
+        if user.is_staff:
+            return _("Personal")
+        return pgettext_lazy("account role", "Användare")
+
     @admin.display(description=_("Inbjudan"))
     def invitation(self, user):
         return invitation_status(user)
-    IMPORT_SESSION_KEY = "account_import_csv"
 
     def get_urls(self):
         custom = [path("import/", self.admin_site.admin_view(self.import_view), name="auth_user_import")]
@@ -141,9 +194,21 @@ class InvitedUserAdmin(UserAdmin):
 
     def get_readonly_fields(self, request, obj=None):
         fields = super().get_readonly_fields(request, obj)
+        if not request.user.is_superuser:
+            fields = (*fields, "is_superuser", "is_staff", "groups", "user_permissions")
         if obj and not obj.is_active and not obj.has_usable_password():
             return (*fields, "is_active", "password")
         return fields
+
+    def has_change_permission(self, request, obj=None):
+        if obj and (obj.is_staff or obj.is_superuser) and not request.user.is_superuser:
+            return False
+        return super().has_change_permission(request, obj)
+
+    def has_delete_permission(self, request, obj=None):
+        if obj and (obj.is_staff or obj.is_superuser) and not request.user.is_superuser:
+            return False
+        return super().has_delete_permission(request, obj)
 
     def user_change_password(self, request, id, form_url=""):
         user = self.get_object(request, id)
@@ -163,6 +228,10 @@ class InvitedUserAdmin(UserAdmin):
             self.message_user(request, _("Inbjudan skickad. Länken gäller i 72 timmar."))
 
     def save_model(self, request, obj, form, change):
+        if not change:
+            administrator = request.user.is_superuser and form.cleaned_data.get("role") == "administrator"
+            obj.is_staff = administrator
+            obj.is_superuser = administrator
         super().save_model(request, obj, form, change)
         if not change:
             # Skicka först när kontot är sparat, så att ett rollback inte lämnar en död länk.
@@ -170,6 +239,9 @@ class InvitedUserAdmin(UserAdmin):
 
     @admin.action(description=_("Skicka ny inbjudan (ogiltigförklarar tidigare länk)"), permissions=["change"])
     def resend_invitations(self, request, queryset):
+        for user in queryset:
+            if not self.has_change_permission(request, user):
+                raise PermissionDenied
         for user in queryset:
             if user.is_active or user.has_usable_password():
                 self.message_user(request, _("Aktiva konton eller konton med lösenord kan inte bjudas in igen."), messages.WARNING)

@@ -1,0 +1,18 @@
+{% extends "accounts/base.html" %}{% load i18n %}
+{% block title %}{% translate "Skapa konto" %}{% endblock %}
+{% block account_content %}
+<h1>{% translate "Skapa konto" %}</h1>
+<p>{% translate "Ange användarnamn och e-postadress. Du väljer lösenord via länken i mejlet." %}</p>
+<form method="post">
+  {% csrf_token %}
+  {% include "accounts/_field.html" with field=form.username %}
+  {% include "accounts/_field.html" with field=form.email %}
+  <button type="submit">{% translate "Skicka aktiveringslänk" %}</button>
+</form>
+{% if email_in_use %}
+  <p><a href="{% url 'login' %}">{% translate "Logga in" %}</a> · <a href="{% url 'password_reset' %}">{% translate "Glömt lösenord?" %}</a></p>
+{% else %}
+  <p><a href="{% url 'login' %}">{% translate "Tillbaka till inloggningen" %}</a></p>
+{% endif %}
+<p><a href="{% url 'registration_resend' %}">{% translate "Begär ny aktiveringslänk" %}</a></p>
+{% endblock %}

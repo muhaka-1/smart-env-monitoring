@@ -13,7 +13,7 @@
 <p class="administration-eyebrow">{{ app.name }}</p><h3>{{ model.name }}</h3>
 <div class="administration-model-actions">
 {% if model.admin_url %}<a class="administration-button" href="{{ model.admin_url }}">{% if model.view_only %}{% translate 'Visa' %}{% else %}{% translate 'Öppna' %}{% endif %}<span class="visually-hidden"> {{ model.name }}</span> →</a>{% endif %}
-{% if model.add_url %}<a class="administration-add" href="{{ model.add_url }}">{% translate 'Add' %}<span class="visually-hidden"> {{ model.name }}</span></a>{% endif %}
+{% if model.add_url %}<a class="administration-add" href="{{ model.add_url }}">{% if app.app_label == 'auth' and model.object_name == 'User' %}{% translate 'Lägg till konto' %}{% else %}{% translate 'Add' %}<span class="visually-hidden"> {{ model.name }}</span>{% endif %}</a>{% endif %}
 </div></article>
 {% endfor %}
 </div></section>

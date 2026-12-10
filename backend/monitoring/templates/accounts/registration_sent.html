@@ -1,0 +1,9 @@
+{% extends "accounts/base.html" %}{% load i18n %}
+{% block title %}{% translate "Kontrollera din e-post" %}{% endblock %}
+{% block account_content %}
+<h1>{% translate "Kontrollera din e-post" %}</h1>
+<p>{% translate "Om uppgifterna kan användas för att aktivera ett konto skickar vi en länk. Öppna länken och välj lösenord." %}</p>
+<p>{% translate "Kontrollera även skräpposten. Om inget mejl kommer fram kan du begära en ny länk efter en minut." %}</p>
+<p><a href="{% url 'registration_resend' %}">{% translate "Begär ny aktiveringslänk" %}</a></p>
+<p><a href="{% url 'login' %}">{% translate "Tillbaka till inloggningen" %}</a></p>
+{% endblock %}

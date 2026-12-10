@@ -1,8 +1,6 @@
 # Gemensam e-posttjänst
 
-Issue #67 ger gemensam konfiguration, leverans och svenska textmallar för kontoinbjudan, lösenordsåterställning och datavarning. Tjänsten använder Djangos SMTP-backend. `python-dotenv` läser den lokala konfigurationen.
-
-Konton, inloggning, token, giltighetstid, omskickade inbjudningar, mottagarurval och sparade varningar hanteras i respektive issue (#62–#64 och #68). Tjänsten skapar inga konton eller varningar och har inga egna URL-routes. Inbjudningsmallen beskriver tredagarsregeln; #64 måste faktiskt verkställa den.
+Tjänsten använder Djangos SMTP-backend för självregistrering, kontoinbjudningar, lösenordsåterställning och datavarningar. `python-dotenv` läser den lokala konfigurationen. Kontoflödena ansvarar för behörighet och giltighetstid, och varningsflödet väljer mottagare.
 
 ## Konfiguration
 
@@ -29,7 +27,7 @@ Använd `PLATFORM_BASE_URL=http://127.0.0.1:8000` för länkar som öppnas på s
 
 ## Konfigurationskontroll vid start
 
-Djangos systemkontroller stoppar `runserver` vid saknad SMTP-värd, inloggning eller nyckel, lokala/exempelvärdar, saknad eller motstridig TLS/SSL, ogiltig port eller timeout samt saknad eller ogiltig avsändare. Felen visar inställningarnas namn utan deras värden. Kör `python backend/manage.py check --tag email` för samma kontroll. Kontrollen gör inget nätverksanrop och bevisar inte att nyckeln eller avsändaren godkänns av leverantören.
+Djangos systemkontroller stoppar `runserver` vid ogiltig `PLATFORM_BASE_URL`, saknad SMTP-värd, inloggning eller nyckel, lokala/exempelvärdar, saknad eller motstridig TLS/SSL, ogiltig port eller timeout samt saknad eller ogiltig avsändare. Felen visar inställningarnas namn utan deras värden. Kör `python backend/manage.py check --tag email` för samma kontroll. Godkänd kontroll bekräftar att inställningarna har rätt format.
 
 SMTP är fortfarande standard. CI använder uttryckligen minnesbackend för kontroller och tester utan riktiga nycklar eller utskick. Även andra startmetoder än `runserver` ska köra `manage.py check` före trafik; `django.setup()` ensamt kör inte systemkontrollerna.
 
@@ -49,6 +47,7 @@ send_platform_email(
 
 | `kind` | Obligatorisk `context` |
 | --- | --- |
+| `registration` | `username` för mejlets användarnamn. Aktiveringslänken ges som `action_path`. |
 | `invitation` | Ingen; aktiveringslänken ges som `action_path` |
 | `password_reset` | Ingen; återställningslänken ges som `action_path` |
 | `data_alert` | `sensor_id`, `metric`, `timestamp`, `value`, `unit`, `threshold`, `status` |
@@ -58,6 +57,8 @@ Varje anrop skickar till en mottagare, så användares e-postadresser exponeras 
 En lyckad leverans till vald backend returnerar `None`. SMTP- och nätverksfel, eller noll skickade meddelanden, loggas med meddelandetyp och ger `EmailDeliveryError` med en neutral feltext. Innehåll, mottagare, token och serverns feltext loggas inte. Validerings- och konfigurationsfel avvisas före leverans. Anroparen hanterar felet utan att rapportera falsk framgång. #68 ansvarar för att mätningen och varningen bevaras vid leveransfel samt för leveransstatus och eventuell återförsökning.
 
 ## Verifiera SMTP
+
+Se [testguiden för registrering och e-post](registration.md) för att verifiera alla fyra mejlflöden i en testinkorg.
 
 När `.env` är ifylld, starta Django och begär lösenordsåterställning för ett aktivt konto med användbart lösenord och en e-postadress som du kontrollerar. Kontrollera att meddelandet når inkorgen eller skräpposten och att länken öppnar den lokala plattformen. En neutral bekräftelse i gränssnittet bevisar inte att mejlet levererades; granska även leveransfel i serverloggen och leverantörens leveransstatus. Loggar ska inte innehålla nycklar eller återställningslänkar.
 
